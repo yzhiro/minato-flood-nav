@@ -17,6 +17,8 @@ const h = (tag, props = {}, ...kids) => {
   e.append(...kids.filter(Boolean));
   return e;
 };
+// 結果欄を差し替える。条件に合わず空になった項目（false・0など）は表示しない
+const fill = (...kids) => $('result').replaceChildren(...kids.filter(Boolean));
 const p = (textContent, className = '') => h('p', { textContent, className });
 const getJson = async (url) => {
   const res = await fetch(url);
@@ -111,11 +113,11 @@ async function showShelter(i) {
   const id = ++job;
   lines.clearLayers();
   const head = [h('h1', { textContent: s.name }), p(s.address, 'sub')];
-  $('result').replaceChildren(...head, p('浸水想定を調べています…', 'sub'));
+  fill(...head, p('浸水想定を調べています…', 'sub'));
   const d = await rate(i, k);
   if (id !== job) return;
   drawShelters();
-  $('result').replaceChildren(...head,
+  fill(...head,
     p(`${HAZARDS[k].label}の想定浸水深：${d ? d.label : '確認できません'}`, d && !d.rank ? '' : 'warn'),
     s.closed && p('港区のデータで、工事などのため全部または一部が使用不可とされています。', 'warn'));
 }
@@ -180,17 +182,16 @@ async function search(o, { zoom = true } = {}) {
   const id = ++job;
   const k = kind;
   origin = o;
-  const out = $('result');
   lines.clearLayers();
   here.clearLayers();
   L.circleMarker([o.lat, o.lon], { pane: 'marks', radius: 10, color: '#fff', weight: 3, fillColor: '#0b4f8a', fillOpacity: 1, interactive: false }).addTo(here);
   if (o.accuracy > 30) L.circle([o.lat, o.lon], { radius: o.accuracy, color: '#0b4f8a', weight: 1, fillOpacity: 0.08, interactive: false }).addTo(here);
   if (!inMinatoArea(o)) {
-    out.replaceChildren(h('h1', { textContent: '港区の外です' }), p('この試作は港区だけに対応しています。港区内の地点を選んでください。'));
+    fill(h('h1', { textContent: '港区の外です' }), p('この試作は港区だけに対応しています。港区内の地点を選んでください。'));
     return;
   }
   if (zoom) map.setView([o.lat, o.lon], 16, { animate: false }); // 動きの途中だと、次のfitBoundsが効かない
-  out.replaceChildren(p(`${o.label}・${HAZARDS[k].label}`, 'sub'), p('浸水想定を調べています…'));
+  fill(p(`${o.label}・${HAZARDS[k].label}`, 'sub'), p('浸水想定を調べています…'));
 
   const [depth, around] = await Promise.all([depthAt(k, o), depthAround(k, o, 30)]);
   if (id !== job) return;
@@ -220,14 +221,14 @@ async function search(o, { zoom = true } = {}) {
   head.push(...caution);
 
   const busy = p('避難所までの道を調べています…', 'sub');
-  out.replaceChildren(...head, busy, ...notes);
+  fill(...head, busy, ...notes);
   await ready;
-  if (!shelters.length) return id === job && out.replaceChildren(...head, p('避難所データを読み込めませんでした。通信状態を確かめて、開き直してください。', 'warn'), ...notes);
+  if (!shelters.length) return id === job && fill(...head, p('避難所データを読み込めませんでした。通信状態を確かめて、開き直してください。', 'warn'), ...notes);
 
   const { candidates, skipped } = await findShelters(o, k);
   if (id !== job) return;
   drawShelters();
-  if (!candidates.length) return out.replaceChildren(...head, p('浸水想定の外にある避難所を確認できませんでした。', 'warn'), ...notes);
+  if (!candidates.length) return fill(...head, p('浸水想定の外にある避難所を確認できませんでした。', 'warn'), ...notes);
 
   const depthFn = (q) => depthAt(k, q);
   let plans = candidates.map(() => null);
@@ -275,7 +276,7 @@ async function search(o, { zoom = true } = {}) {
     b.onclick = () => select(s, li);
     ul.append(li);
   }
-  out.replaceChildren(...head, h('h2', { textContent: '浸水想定の外にある避難所' }), ul,
+  fill(...head, h('h2', { textContent: '浸水想定の外にある避難所' }), ul,
     skipped.length > 0 && p(`より近くても候補から外した避難所：${skipped.map((s) => `${s.name}（${s.depth ? s.depth.label : '浸水深不明'}）`).join('、')}`, 'sub'),
     ...notes);
   select(list[0], ul.firstChild);
@@ -293,13 +294,12 @@ document.querySelectorAll('input[name=kind]').forEach((r) =>
   }));
 
 $('locate').addEventListener('click', () => {
-  const out = $('result');
   if (!isSecureContext || !navigator.geolocation) {
-    return out.replaceChildren(h('h1', { textContent: '現在地を使えません' }), p('この開き方では、ブラウザが現在地の利用を許可しません。住所を入力するか、地図をタップしてください。'));
+    return fill(h('h1', { textContent: '現在地を使えません' }), p('この開き方では、ブラウザが現在地の利用を許可しません。住所を入力するか、地図をタップしてください。'));
   }
   const id = ++job;
   $('locate').disabled = true;
-  out.replaceChildren(p('現在地を確かめています…'));
+  fill(p('現在地を確かめています…'));
   navigator.geolocation.getCurrentPosition(
     ({ coords: c }) => {
       $('locate').disabled = false;
@@ -308,7 +308,7 @@ $('locate').addEventListener('click', () => {
     (e) => {
       $('locate').disabled = false;
       if (id !== job) return;
-      out.replaceChildren(h('h1', { textContent: '現在地を取得できません' }),
+      fill(h('h1', { textContent: '現在地を取得できません' }),
         p(e.code === 1 ? '位置情報の利用が許可されていません。ブラウザの設定で許可するか、地図をタップしてください。' : '電波の良い場所でもう一度試すか、地図をタップしてください。'));
     },
     { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 });
@@ -321,24 +321,23 @@ $('form').addEventListener('submit', async (e) => {
   if (!q) return $('address').focus();
   $('address').blur();
   const id = ++job;
-  const out = $('result');
-  out.replaceChildren(p('住所を探しています…'));
+  fill(p('住所を探しています…'));
   const word = encodeURIComponent(q.includes('港区') ? q : `東京都港区${q}`);
   let found = null;
   for (const url of ADDRESS) {
     try { found = await getJson(`${url}?q=${word}`); break; } catch (err) { console.error(err); }
   }
   if (id !== job) return;
-  if (!found) return out.replaceChildren(h('h1', { textContent: '住所検索につながりません' }), p('地図をタップして地点を選んでください。'));
+  if (!found) return fill(h('h1', { textContent: '住所検索につながりません' }), p('地図をタップして地点を選んでください。'));
   const hit = found.find((f) => f.properties.title.includes('港区') && inMinatoArea({ lon: f.geometry.coordinates[0], lat: f.geometry.coordinates[1] }));
-  if (!hit) return out.replaceChildren(h('h1', { textContent: '港区内の住所が見つかりません' }), p('「芝浦3丁目」のように入力してください。'));
+  if (!hit) return fill(h('h1', { textContent: '港区内の住所が見つかりません' }), p('「芝浦3丁目」のように入力してください。'));
   const [lon, lat] = hit.geometry.coordinates;
   search({ lon, lat, label: hit.properties.title, address: true });
 });
 
 /* ---------- 起動 ---------- */
 $('legend').append(...DEPTHS.filter((d) => d.label !== '0.3m未満').map((d) => h('li', {}, h('i', { style: `background:rgb(${d.rgb})` }), d.label)));
-$('result').replaceChildren(h('h1', { textContent: '港区 浸水・避難ルート確認（試作）' }),
+fill(h('h1', { textContent: '港区 浸水・避難ルート確認（試作）' }),
   p('住所を入れるか、地図をタップしてください。想定される浸水の深さと、避難所までの道を調べます。'),
   p('平時の確認用です。災害時は港区の避難情報に従ってください。', 'warn'));
 const ready = getJson('./data/shelters.json')
