@@ -48,6 +48,15 @@ test('浅い浸水は3.5倍まで許し、ゆっくり歩く人は避ける', as
   assert.ok(s.avoid && s.avoid.flood.wet < 1);
   if (n.avoid) assert.ok(n.avoid.distance <= s.avoid.distance + 1);
 });
+test('ゆっくり歩く人でも、浅い道を減らすために深い道を通らない', async () => {
+  const graph = buildGraph(compactRoads(json));
+  // 南の通りは約20mだけ深く、ほかの東西の道は全体が浅く浸水
+  const mix = async (p) => (p.lat < 35.64005 ? (p.lon > 139.7419 && p.lon < 139.7421 ? deep : NONE) : DEPTHS[1]);
+  const [n] = await planRoutes(graph, origin, [target], 'flood', mix);
+  const [s] = await planRoutes(graph, origin, [target], 'flood', mix, { slow: true });
+  assert.ok(n.avoid.flood.deep < 1);
+  assert.ok(s.avoid.flood.deep < 1);
+});
 test('0.5m以上は、長い迂回でも通らない', async () => {
   const graph = buildGraph(compactRoads(json));
   // 中央の縦の帯が深く浸水し、いちばん北の通りだけ通れる

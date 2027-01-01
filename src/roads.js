@@ -10,7 +10,8 @@ const SNAP_LIMIT = 200; // 道路までこれより遠い地点は対象外（m�
 //   区分の上限0.5mに当てはめた歩行時間の比 1 / (1 - 0.5 / 0.7) = 3.5
 // avoid：他に道があるかぎり通らないための大きな値。0.5m以上は徒歩での避難が困難とされる深さで、
 //   「ゆっくり歩く人」では色の付いた道すべて、どちらの場合も浸水深が不明な道に使う
-export const WEIGHT = { shallow: 3.5, avoid: 1000, slowDeep: 4000 };
+// slowDeep：「ゆっくり歩く人」でも、浅い道を減らすために0.5m以上の道を通ることがないようにする値
+export const WEIGHT = { shallow: 3.5, avoid: 1000, slowDeep: 100000 };
 
 /** 区間の負担。depthがnullなら不明 */
 export function weightOf(depth, slow = false) {
