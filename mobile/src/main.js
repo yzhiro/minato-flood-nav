@@ -1,7 +1,7 @@
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import './style.css';
-import { HAZARDS, DEPTHS, DIRECT, MAX_ZOOM, source, tileUrl, depthAt, depthAround } from '../../src/hazard.js';
+import { HAZARDS, DEPTHS, NONE, DIRECT, MAX_ZOOM, source, tileUrl, depthAt, depthAround, depthNear } from '../../src/hazard.js';
 import { distance } from '../../src/geo.js';
 import { AREA, WARDS, wardAt, wardInfo, pickAddresses } from '../../src/wards.js';
 import { fits } from '../../src/gsi-shelters.js';
@@ -149,6 +149,9 @@ const typeText = (s, k) => {
   return kind ? `${kind}${T.english ? '. ' : '・'}${text}` : text;
 };
 const depthText = (d) => T.depth(d.label);
+// 避難先の印の周り（約50m）の浸水想定。0.5m以上か、ゆっくり歩く人で着色があるときは目立たせる
+const edgeRisky = (d) => d?.rank >= 2 || (slow && d?.rank > 0);
+const edgeText = (d) => (!d ? T.edgeUnknown : d.rank ? T.edge(depthText(d)) : '');
 
 async function showShelter(i) {
   const s = shelters[i];
@@ -159,10 +162,13 @@ async function showShelter(i) {
   again = () => showShelter(i);
   fill(...head, p(T.checking, 'sub'));
   const d = await rate(i, k);
+  const edge = d?.rank === 0 ? await depthNear(k, s) : NONE; // 印の位置が想定の中なら、それだけを伝える
   if (id !== job) return;
   drawShelters();
   fill(...head,
     p(T.siteDepth(T[k], d ? depthText(d) : T.unknownDepth), d && !d.rank ? '' : 'warn'),
+    edgeText(edge) && p(edgeText(edge), edgeRisky(edge) ? 'warn' : 'sub'),
+    edgeRisky(edge) && p(T.edgeNote, 'warn'),
     s.closed && p(T.closed, 'warn'),
     d?.rank > 0 && p(T.siteWet, 'sub'));
 }
@@ -333,6 +339,7 @@ async function search(o, { zoom = true } = {}) {
   }
 
   const depthFn = (q) => depthAt(k, q);
+  const edges = Promise.all(candidates.map((s) => depthNear(k, s)));
   let plans = candidates.map(() => null);
   try {
     const g = await loadRoads(routeBox([o, ...candidates]));
@@ -340,8 +347,9 @@ async function search(o, { zoom = true } = {}) {
   } catch (e) {
     console.error(e);
   }
+  const edge = await edges;
   if (id !== job) return;
-  const list = candidates.map((s, i) => ({ ...s, ...plans[i] }));
+  const list = candidates.map((s, i) => ({ ...s, edge: edge[i], ...plans[i] }));
   // 浸水の前は早く着く順、浸水中は浸水区間の少なさも含めた順
   const first = (s) => firstRoute(s, when);
   if (list.every((s) => s.shortest)) list.sort((a, b) => (when === 'before' ? first(a).distance - first(b).distance : a.burden - b.burden));
@@ -354,7 +362,9 @@ async function search(o, { zoom = true } = {}) {
     });
     const note = (r, other) => {
       li.querySelectorAll('.note').forEach((e) => e.remove());
-      li.append(...X.routeNotes(r, other, slow, when).map((t) => p(t, 'note warn')));
+      const texts = r ? X.routeNotes(r, other, slow, when) : [];
+      if (edgeRisky(s.edge)) texts.push(T.edgeNote);
+      li.append(...texts.map((t) => p(t, 'note warn')));
     };
     const label = (r) => {
       const risky = r && isRisky(r.flood, slow);
@@ -362,7 +372,10 @@ async function search(o, { zoom = true } = {}) {
       setPick(`${risky ? (when === 'before' ? T.riskyBefore : T.risky) : ''}${r ? X.walkText(r) : T.straight(X.meters(s.direct))} → ${s.name}`);
     };
     label(first(s));
-    if (!s.shortest) return drawRoute({ coords: [[o.lon, o.lat], [s.lon, s.lat]] }, null, { straight: true, fit });
+    if (!s.shortest) {
+      note(null);
+      return drawRoute({ coords: [[o.lon, o.lat], [s.lon, s.lat]] }, null, { straight: true, fit });
+    }
     if (!s.avoid) {
       li.append(p(X.noAvoidText(s.shortest.flood), 'routes'));
       note(s.shortest);
@@ -387,7 +400,8 @@ async function search(o, { zoom = true } = {}) {
   for (const s of list) {
     const r = first(s);
     const b = h('button', { type: 'button' }, h('strong', { text: s.name, lang: 'ja' }), h('span', { text: typeText(s, k), className: 'sub' }),
-      ...(r ? spans(r) : [h('span', { text: T.noRoute(X.meters(s.direct)) })]));
+      ...(r ? spans(r) : [h('span', { text: T.noRoute(X.meters(s.direct)) })]),
+      edgeText(s.edge) && h('span', { text: edgeText(s.edge), className: edgeRisky(s.edge) ? 'warn' : 'sub' }));
     const li = h('li', { className: 'place' }, b);
     b.onclick = () => select(s, li);
     ul.append(li);

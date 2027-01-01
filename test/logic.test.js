@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { distance, toTilePixel, splitLine } from '../src/geo.js';
-import { classify, DEPTHS, NONE } from '../src/hazard.js';
+import { classify, depthNear, DEPTHS, NONE } from '../src/hazard.js';
 import { toShelters } from '../src/shelters.js';
 import { chooseShelters, floodedLength } from '../src/plan.js';
 
@@ -52,4 +52,14 @@ test('先に勧める道：浸水の前は早く着く道、差が3分以内な�
   assert.equal(firstRoute({ shortest, avoid: far }, 'during'), far);
   assert.equal(firstRoute({ shortest, avoid: null }, 'before'), shortest);
   assert.equal(firstRoute({ shortest: undefined }, 'during'), undefined);
+});
+test('避難先の印の周り約50mの浸水想定を見つける', async () => {
+  const p = { lon: 139.736923, lat: 35.611416 };
+  const east = (q) => (q.lon - p.lon) * 111320 * Math.cos((p.lat * Math.PI) / 180);
+  const deep = DEPTHS[3];
+  const run = (f) => depthNear('flood', p, 50, 5, async (k, q) => f(east(q)));
+  assert.equal(await run((x) => (x < -18 ? deep : NONE)), deep); // 印の15m以内だけでは見落とす位置
+  assert.equal(await run((x) => (x < -55 ? deep : NONE)), NONE);
+  assert.equal(await run((x) => (x < -18 ? deep : x > 30 ? null : NONE)), deep);
+  assert.equal(await run((x) => (x > 30 ? null : NONE)), null);
 });

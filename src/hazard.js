@@ -96,3 +96,20 @@ export async function depthAround(kind, p, r = 15) {
   if (all.some((d) => d === null)) return null;
   return all.reduce((m, d) => (d.max > m.max ? d : m), NONE);
 }
+
+/**
+ * 印の周り（半径r m）を約5m間隔で調べ、いちばん深い区分を返す。
+ * 避難先は印が1点しかなく、敷地の端や入口の浸水を見落とすため。
+ * 見つかれば、ほかに不明な点があってもそれを返す。見つからず不明な点があればnull
+ */
+export async function depthNear(kind, p, r = 50, step = 5, at = depthAt) {
+  const mLat = 1 / 111320;
+  const mLon = mLat / Math.cos((p.lat * Math.PI) / 180);
+  const pts = [];
+  for (let y = -r; y <= r; y += step) for (let x = -r; x <= r; x += step) {
+    if (Math.hypot(x, y) <= r) pts.push({ lon: p.lon + x * mLon, lat: p.lat + y * mLat });
+  }
+  const all = await Promise.all(pts.map((q) => at(kind, q)));
+  const worst = all.reduce((m, d) => (d && d.max > m.max ? d : m), NONE);
+  return worst.rank || all.every(Boolean) ? worst : null;
+}
