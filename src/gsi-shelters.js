@@ -61,13 +61,20 @@ export function kindsOf(s, registered) {
 }
 
 /** スマホ版が読む形。港区は区民避難所のうち、国のデータにその災害用の登録があるもの、ほかの区は指定緊急避難場所を使う */
-export function combine(minato, gsi) {
+export function combine(minato, gsi, local = null) {
   const sources = [{ type: '区民避難所', from: '港区オープンデータ', date: minato.date }];
   const registered = gsi?.list.filter((g) => g.ward === '港区') ?? [];
   const list = minato.list.map((s) => ({ ward: '港区', type: 0, ...s, ...(registered.length ? { kinds: kindsOf(s, registered) } : {}) }));
   if (gsi) {
     sources.push({ type: '指定緊急避難場所', from: '国土地理院（各区が登録したデータ）', date: gsi.date });
     list.push(...gsi.list.filter((s) => s.ward !== '港区').map((s) => ({ type: 1, ...s })));
+  }
+  // 国のデータに登録がない区は、区の公式の一覧から作ったもので補う。登録されたら国のデータを使う
+  for (const set of local?.sets ?? []) {
+    const kinds = set.kinds.filter((k) => !list.some((s) => s.ward === set.ward && s.kinds?.includes(k)));
+    if (!kinds.length) continue;
+    const type = sources.push({ type: set.type, from: set.from, date: set.date, url: set.url, own: true }) - 1;
+    list.push(...set.list.map((s) => ({ type, ward: set.ward, closed: false, kinds, ...s })));
   }
   return { sources, list };
 }

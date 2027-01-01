@@ -107,7 +107,9 @@ Windowsでは、`start.bat` をダブルクリックすると、インストー�
 | 区 | 使うデータ |
 |---|---|
 | 港区 | 港区オープンデータの区民避難所のうち、下の国土地理院のデータにその災害用の登録があるもの |
-| ほかの6区 | 国土地理院が配信する指定緊急避難場所のうち、洪水用・高潮用のもの（各区が登録） |
+| 千代田・中央・品川区 | 国土地理院が配信する指定緊急避難場所のうち、洪水用・高潮用のもの（各区が登録） |
+| 新宿・渋谷区 | 国のデータに登録がないため、区の公式ページの水害時・洪水用の避難所（洪水のみ）。渋谷区は、浸水予想区域内の8か所と閉鎖中の5か所を除外（2027年1月1日確認） |
+| 江東区 | 施設へは案内しない。浸水が長く続く想定の地域が広く、孤立のおそれがあるため、早めの避難と区のハザードマップを案内 |
 
 - 区のデータがないときは「未収録」と表示し、区の案内へのリンクを出します。
 - 直線3km以内に浸水想定の外の避難先がないときは、遠くの避難先を無理に勧めず、その旨を表示します。
@@ -129,6 +131,7 @@ Windowsでは `start-mobile.bat` でも起動できます。現在地は https �
 | 洪水・高潮の浸水想定 | [ハザードマップポータルサイト](https://disaportal.gsi.go.jp/) |
 | 区民避難所 | [港区オープンデータカタログサイト](https://opendata.city.minato.tokyo.jp/)（CC BY） |
 | 指定緊急避難場所（スマホ版） | [国土地理院](https://www.gsi.go.jp/bousaichiri/hinanbasho.html)（各市町村が登録したデータ） |
+| 新宿区・渋谷区の避難所（スマホ版） | [新宿区](https://www.city.shinjuku.lg.jp/anzen/file03_00022.html)・[渋谷区](https://www.city.shibuya.tokyo.jp/bosai/bosai/hinan/itiran.html)の公式ページ。位置は[東京都「避難所、避難場所データ オープンデータ」](https://catalog.data.metro.tokyo.lg.jp/dataset/t000003d0000000093)（CC BY 4.0、原則2021年4月1日時点）。手作業で照合したため、自動では更新されない（`data/ward-shelters.json`） |
 | 区の境界（スマホ版） | 国土交通省「[国土数値情報（行政区域データ）](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html)」（CC BY 4.0、2026年1月1日時点）。[geolonia/japanese-admins](https://github.com/geolonia/japanese-admins) の加工版をさらに簡略化 |
 | 道路 | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)（ODbL） |
 | 背景地図・住所検索 | [国土地理院](https://maps.gsi.go.jp/development/ichiran.html) |

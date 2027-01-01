@@ -59,3 +59,18 @@ test('港区の区民避難所は、国のデータの災害の種類に合わ�
   assert.deepEqual(kinds('旧三光小学校'), ['flood', 'hightide']);
   for (const n of ['エコプラザ', '東町小学校', '麻布いきいきプラザ', '芝浜小学校', 'みなとパーク芝浦', '生涯学習センター']) assert.deepEqual(kinds(n), [], n);
 });
+test('新宿区・渋谷区は区の一覧で補い、国のデータがあればそちらを使う', () => {
+  const read = (f) => JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url), 'utf8'));
+  const local = read('ward-shelters.json');
+  const { list, sources } = combine(read('shelters.json'), read('gsi-shelters.json'), local);
+  const of = (w, k) => list.filter((s) => s.ward === w && fits(s, k));
+  assert.equal(of('新宿区', 'flood').length, 31);
+  assert.equal(of('渋谷区', 'flood').length, 20);
+  assert.equal(of('新宿区', 'hightide').length, 0);
+  assert.equal(sources[of('渋谷区', 'flood')[0].type].type, '洪水ハザードマップの避難所');
+  for (const s of [...of('新宿区', 'flood'), ...of('渋谷区', 'flood')]) assert.equal(at(s.lon, s.lat), s.ward, s.name);
+  // 地震用だけの施設、浸水予想区域内や閉鎖中の施設を含めない
+  for (const n of ['市谷小学校', '戸山小学校', '鉢山中学校', '中幡小学校', '神南小学校', '代々木中学校']) assert.ok(!list.some((s) => s.name === n), n);
+  const gsi = { date: 'd', list: [{ ward: '新宿区', name: 'X', lat: 35.69, lon: 139.7, kinds: ['flood'] }] };
+  assert.deepEqual(combine({ date: 'd', list: [] }, gsi, local).list.filter((s) => s.ward === '新宿区').map((s) => s.name), ['X']);
+});

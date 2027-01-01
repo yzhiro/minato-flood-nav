@@ -39,8 +39,8 @@ if (!existsSync(sFile)) { console.log('data/shelters.json がありません。P
 // ほかの区は、利用上の注意に同意してPCで取得したもの（scripts/update-gsi.mjs）。なければ「未収録」と表示する
 const gFile = at('data/gsi-shelters.json');
 const read = async (f) => JSON.parse(await readFile(f, 'utf8'));
-await writeFile(at('mobile/public/data/shelters.json'), JSON.stringify(combine(await read(sFile), existsSync(gFile) ? await read(gFile) : null)));
-if (!existsSync(gFile)) console.log('港区以外の避難先は未収録です。PCで update-shelters.bat を実行すると取得できます。');
+await writeFile(at('mobile/public/data/shelters.json'), JSON.stringify(combine(await read(sFile), existsSync(gFile) ? await read(gFile) : null, await read(at('data/ward-shelters.json')))));
+if (!existsSync(gFile)) console.log('国土地理院の避難場所データがまだありません。PCで update-shelters.bat を実行すると取得できます。');
 if (process.argv.includes('--shelters')) process.exit(0);
 
 const roads = await read(rFile);

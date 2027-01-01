@@ -128,7 +128,7 @@ map.on('zoomend', () => {
 });
 
 // 何のデータによる避難先か。港区は区民避難所、ほかの区は災害の種類ごとの指定緊急避難場所
-const typeText = (s, k) => `${s.ward}・${sources[s.type]?.type ?? '避難先'}${s.kinds ? `（${HAZARDS[k].label}用）` : ''}`;
+const typeText = (s, k) => `${s.ward}・${sources[s.type]?.type ?? '避難先'}${s.kinds && !sources[s.type]?.own ? `（${HAZARDS[k].label}用）` : ''}`;
 
 async function showShelter(i) {
   const s = shelters[i];
@@ -257,6 +257,20 @@ async function search(o, { zoom = true } = {}) {
 
   head.push(...caution);
 
+  if (ward.guide) {
+    const dry = depth?.rank === 0 && around?.rank === 0; // ここ自体が浸水想定の外
+    pick.textContent = dry ? '動く前に、区のマップで確かめてください' : '早めに、浸水しない地域へ';
+    return fill(...head,
+      h('h2', { textContent: `${ward.name}では、施設へのルートを案内していません` }),
+      p('浸水が長く続く想定の地域が広く、洪水では2週間以上の所もあります。近くの施設へ避難すると、孤立するおそれがあります。'),
+      h('ul', { className: 'plain' },
+        h('li', { textContent: dry ? 'この地点は着色がないため、建物の中にとどまるほうが安全な場合があります。区のマップと避難情報で確かめてください。' : '区が避難を呼びかけたら、浸水する前に移動してください。' }),
+        !dry && h('li', { textContent: '行き先は、区の外の親戚・知人宅や宿泊先か、区のマップで緑の線に囲まれた「浸水しない区域」を考えてください。' }),
+        h('li', { textContent: '逃げ遅れたときは、自宅や近くの公共施設の、想定される深さより高い階へ移ってください。' })),
+      h('p', {}, h('a', { href: ward.guide, target: '_blank', rel: 'noopener', textContent: `${ward.name}の水害ハザードマップを見る` })),
+      ...notes);
+  }
+
   const busy = p('避難先までの道を調べています…', 'sub');
   fill(...head, busy, ...notes);
   await ready;
@@ -269,7 +283,7 @@ async function search(o, { zoom = true } = {}) {
   }
 
   const { candidates, skipped, near, unregistered } = await findShelters(o, k);
-  const others = unregistered.length > 0 && p(`近くにありますが、国のデータで${HAZARDS[k].label}用の登録を確認できない施設：${unregistered.map((s) => s.name).join('、')}`, 'sub');
+  const others = unregistered.length > 0 && p(`近くにありますが、${HAZARDS[k].label}用と確認できない施設：${unregistered.map((s) => s.name).join('、')}`, 'sub');
   if (id !== job) return;
   drawShelters();
   if (!candidates.length) {
@@ -426,10 +440,10 @@ const ready = getJson('./data/shelters.json', { cache: 'no-cache' }) // 更新�
     const r = await roadIndex;
     const aged = (date) => `${date}に取得${(Date.now() - new Date(date)) / 864e5 > 60 ? '（古くなっています。各区の最新情報を確かめてください）' : ''}`;
     $('dates').replaceChildren(
-      ...sources.map((x) => h('li', { textContent: `${x.type}：${x.from}、${aged(x.date)}` })),
+      ...sources.map((x) => h('li', { textContent: `${x.type}：${x.from}、${aged(x.date)}${x.own ? '（位置は東京都のデータ）' : ''}` })),
       h('li', { textContent: `道路：${r ? `${r.date}に取得` : '読み込めませんでした'}` }));
     const none = Object.entries(HAZARDS).flatMap(([k, { label }]) => {
-      const miss = WARDS.filter((w) => !shelters.some((s) => s.ward === w.name && fits(s, k))).map((w) => w.name);
+      const miss = WARDS.filter((w) => !w.guide && !shelters.some((s) => s.ward === w.name && fits(s, k))).map((w) => w.name);
       return miss.length ? [`${label}用：${miss.join('・')}`] : [];
     });
     if (none.length) $('dates').append(h('li', { className: 'warn', textContent: `避難先を収録していない区　${none.join('／')}` }));
