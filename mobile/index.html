@@ -9,41 +9,45 @@
     <meta name="description" content="港区・千代田区・中央区・新宿区・江東区・品川区・渋谷区の、想定される浸水の深さと避難先までの道を調べる試作アプリ" />
   </head>
   <body>
-    <div id="map" aria-label="地図"></div>
+    <div id="map" data-label="map"></div>
     <header>
       <form id="form" role="search">
-        <input id="address" type="search" enterkeyhint="search" autocomplete="off" aria-label="住所" placeholder="住所（例：芝浦3丁目）" />
-        <button>調べる</button>
+        <input id="address" type="search" lang="ja" enterkeyhint="search" autocomplete="off" data-label="address" />
+        <button data-t="go"></button>
       </form>
       <fieldset>
-        <legend>災害の種類</legend>
-        <label><input type="radio" name="kind" value="flood" checked /><span>洪水</span></label>
-        <label><input type="radio" name="kind" value="hightide" /><span>高潮</span></label>
+        <legend data-t="kindLegend"></legend>
+        <label><input type="radio" name="kind" value="flood" checked /><span data-t="flood"></span></label>
+        <label><input type="radio" name="kind" value="hightide" /><span data-t="hightide"></span></label>
       </fieldset>
-      <label id="who"><input type="checkbox" id="slow" />ゆっくり歩く人</label>
+      <label id="who"><input type="checkbox" id="slow" /><span data-t="slow"></span></label>
     </header>
-    <button id="locate" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" /><path d="M12 1v5M12 18v5M1 12h5M18 12h5" /></svg>現在地</button>
-    <section id="sheet" aria-label="調べた結果">
-      <button id="grip" type="button" aria-expanded="false" aria-controls="body"><i></i><span>結果を広げる</span></button>
+    <div id="tools">
+      <label id="langs"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M2 12h20M12 2c3 3 4 6.5 4 10s-1 7-4 10c-3-3-4-6.5-4-10s1-7 4-10" /></svg><select id="lang"></select></label>
+      <button id="locate" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" /><path d="M12 1v5M12 18v5M1 12h5M18 12h5" /></svg><span data-t="locate"></span></button>
+    </div>
+    <section id="sheet" data-label="results">
+      <button id="grip" type="button" aria-expanded="false" aria-controls="body"><i></i><span></span></button>
       <div id="body">
+        <p id="note" class="sub"></p>
         <div id="result" aria-live="polite"></div>
         <footer>
-          <h2>地図の見方</h2>
+          <h2 data-t="legendTitle"></h2>
           <ul id="legend"></ul>
-          <ul class="dots"><li><i class="ok"></i>浸水想定の外の避難先</li><li><i class="wet"></i>浸水想定の中</li><li><i class="na"></i>使用不可・不明</li><li><i class="yet"></i>未確認</li></ul>
-          <ul class="dots lines"><li><i class="dry"></i>選択中のルート</li><li><i class="flooded"></i>浸水想定の区間</li><li><i class="other"></i>比較用</li></ul>
-          <h2>使う前に</h2>
-          <p>平時に避難経路を考えるための試作です。災害時は、お住まいの区の避難情報に従ってください。</p>
-          <p>深さ0.5m以上の想定の道は、他に道があるかぎり通りません。0.5m未満の道は、国の手引きの例をもとに3.5倍の距離とみなします。「ゆっくり歩く人」（高齢者・子ども連れなど）では、色の付いた道をすべて避けます。専門家の確認を受けたものではありません。</p>
-          <p>所要時間は、浸水していない道をふつうの速さで歩いた場合の目安です。通行止め、混雑、流れの速さ、橋や堤防の道の危険、浸水の広がる順番は考慮していません。</p>
-          <h2>避難先について</h2>
-          <p>港区は「区民避難所」のうち、国のデータにその災害用の登録があるものを示します。千代田区・中央区・品川区は、区が災害の種類ごとに決めた「指定緊急避難場所」（命を守るために緊急に避難する場所）を示します。新宿区・渋谷区は、国のデータに登録がないため、区の公式ページにある水害時・洪水用の避難所（洪水のみ）を示します。江東区は施設へ案内せず、早めの避難を呼びかけます。しばらく生活するための「指定避難所」とは役割が違います。どこが開くかは、そのつど区が決めます。</p>
-          <p>データは随時更新され、最新でない場合や、載っていない場所がある場合があります。最新の状況は必ず各区に確かめてください。対象の7区の外にある避難先は表示しません。</p>
-          <h2>位置情報の扱い</h2>
-          <p>現在地と調べた地点は、このアプリでは保存しません。ただし、入力した住所は検索のため国土地理院に送られます。また、地図や浸水データの取得により、見ている範囲が配信元に伝わります。</p>
-          <h2>データ</h2>
+          <ul class="dots"><li><i class="ok"></i><span data-t="dotOk"></span></li><li><i class="wet"></i><span data-t="dotWet"></span></li><li><i class="na"></i><span data-t="dotNa"></span></li><li><i class="yet"></i><span data-t="dotYet"></span></li></ul>
+          <ul class="dots lines"><li><i class="dry"></i><span data-t="lineSel"></span></li><li><i class="flooded"></i><span data-t="lineWet"></span></li><li><i class="other"></i><span data-t="lineOther"></span></li></ul>
+          <h2 data-t="beforeTitle"></h2>
+          <p data-t="before1"></p>
+          <p data-t="before2"></p>
+          <p data-t="before3"></p>
+          <h2 data-t="destTitle"></h2>
+          <p data-t="dest1"></p>
+          <p data-t="dest2"></p>
+          <h2 data-t="privTitle"></h2>
+          <p data-t="priv"></p>
+          <h2 data-t="dataTitle"></h2>
           <ul id="dates"></ul>
-          <p>出典：ハザードマップポータルサイト／国土地理院（地理院タイル、指定緊急避難場所データ）／港区オープンデータ（CC BY）／東京都「避難所、避難場所データ オープンデータ」（CC BY 4.0）／新宿区・渋谷区の公式ページ／国土交通省 国土数値情報（行政区域データ、2026年1月1日時点、CC BY 4.0）／© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>（ODbL）を加工して作成</p>
+          <p><span data-t="credit"></span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a><span data-t="creditEnd"></span></p>
         </footer>
       </div>
     </section>

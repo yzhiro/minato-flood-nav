@@ -1,13 +1,15 @@
 // 対象の区と、地点がどの区にあるかの判定
 import { distance } from './geo.js';
 
+// enは区の英語の防災ページ。確認できた区だけに入れる
 export const WARDS = [
-  { code: '13103', name: '港区', url: 'https://www.city.minato.tokyo.jp/' },
+  { code: '13103', name: '港区', url: 'https://www.city.minato.tokyo.jp/', en: 'https://www.city.minato.tokyo.jp/easyjp/en/accidentanddisaster/disasterprevention/disasterinformation.html' },
   { code: '13101', name: '千代田区', url: 'https://www.city.chiyoda.lg.jp/' },
   { code: '13102', name: '中央区', url: 'https://www.city.chuo.lg.jp/' },
-  { code: '13104', name: '新宿区', url: 'https://www.city.shinjuku.lg.jp/' },
+  { code: '13104', name: '新宿区', url: 'https://www.city.shinjuku.lg.jp/', en: 'https://www.foreign.city.shinjuku.lg.jp/en/category/kurashi/bosai/bosai-bosai/' },
   // 浸水が長く続く想定の地域が広く、近くの施設への避難が孤立につながるため、ルートは案内しない
-  { code: '13108', name: '江東区', url: 'https://www.city.koto.lg.jp/', guide: 'https://www.city.koto.lg.jp/470601/20200701.html' },
+  { code: '13108', name: '江東区', url: 'https://www.city.koto.lg.jp/', guide: 'https://www.city.koto.lg.jp/470601/20200701.html',
+    guideEn: { flood: 'https://www.city.koto.lg.jp/470601/documents/hm_flood_english.pdf', hightide: 'https://www.city.koto.lg.jp/470601/documents/hm_stormsurge_english.pdf' } },
   { code: '13109', name: '品川区', url: 'https://www.city.shinagawa.tokyo.jp/' },
   { code: '13113', name: '渋谷区', url: 'https://www.city.shibuya.tokyo.jp/' },
 ];
