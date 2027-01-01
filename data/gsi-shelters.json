@@ -1,0 +1,1383 @@
+{
+ "date": "2027-01-01",
+ "list": [
+  {
+   "ward": "港区",
+   "name": "お台場学園港陽小・中学校",
+   "address": "東京都港区台場1-1-5",
+   "lat": 35.633986,
+   "lon": 139.777247,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "千代田区",
+   "name": "お茶の水小学校",
+   "address": "東京都千代田区神田猿楽町1-1-1",
+   "lat": 35.697388,
+   "lon": 139.760391,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "中央区",
+   "name": "久松小学校",
+   "address": "東京都中央区日本橋久松町7-2",
+   "lat": 35.688807,
+   "lon": 139.784278,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "旧三光小学校",
+   "address": "東京都港区白金3-18-2",
+   "lat": 35.644283,
+   "lon": 139.729296,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "旧神応小学校",
+   "address": "東京都港区白金6-9-5",
+   "lat": 35.643503,
+   "lon": 139.724573,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "旧飯倉小学校",
+   "address": "東京都港区東麻布2-1-1",
+   "lat": 35.658175,
+   "lon": 139.742695,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "中央区",
+   "name": "京華スクエア",
+   "address": "東京都中央区八丁堀3-17-9",
+   "lat": 35.674799,
+   "lon": 139.775595,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "中央区",
+   "name": "京橋プラザ",
+   "address": "東京都中央区銀座1-25-3",
+   "lat": 35.673184,
+   "lon": 139.771641,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "中央区",
+   "name": "京橋築地小学校",
+   "address": "東京都中央区築地2-13-1",
+   "lat": 35.668094,
+   "lon": 139.770906,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "中央区",
+   "name": "銀座中学校",
+   "address": "東京都中央区銀座8-19-15",
+   "lat": 35.665475,
+   "lon": 139.764827,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "千代田区",
+   "name": "九段小学校",
+   "address": "東京都千代田区三番町16",
+   "lat": 35.690513,
+   "lon": 139.740759,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "千代田区",
+   "name": "区立スポーツセンター",
+   "address": "東京都千代田区内神田2-1-8",
+   "lat": 35.689135,
+   "lon": 139.767584,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "中央区",
+   "name": "月島区民センター",
+   "address": "東京都中央区月島4-1-1",
+   "lat": 35.662054,
+   "lon": 139.782316,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "中央区",
+   "name": "月島第一小学校",
+   "address": "東京都中央区月島4-15-1",
+   "lat": 35.660681,
+   "lon": 139.780102,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "中央区",
+   "name": "月島第三小学校",
+   "address": "東京都中央区晴海1-4-1",
+   "lat": 35.658896,
+   "lon": 139.785571,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "中央区",
+   "name": "月島第二小学校",
+   "address": "東京都中央区勝どき1-12-2",
+   "lat": 35.660382,
+   "lon": 139.776189,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "虎ノ門いきいきプラザ",
+   "address": "東京都港区虎ノ門1-21-10",
+   "lat": 35.667846,
+   "lon": 139.748776,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "御成門小学校",
+   "address": "東京都港区芝公園3-2-4",
+   "lat": 35.661336,
+   "lon": 139.749778,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "御成門中学校",
+   "address": "東京都港区西新橋3-25-30",
+   "lat": 35.66163,
+   "lon": 139.750419,
+   "closed": false,
+   "kinds": [
+    "flood"
+   ]
+  },
+  {
+   "ward": "品川区",
+   "name": "御殿山小学校",
+   "address": "東京都品川区北品川5-2-6",
+   "lat": 35.623569,
+   "lon": 139.731628,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "御田小学校",
+   "address": "東京都港区三田4-11-38",
+   "lat": 35.643176,
+   "lon": 139.738062,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "港南小学校",
+   "address": "東京都港区港南4-3-28",
+   "lat": 35.629474,
+   "lon": 139.749232,
+   "closed": false,
+   "kinds": [
+    "flood"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "港南中学校",
+   "address": "東京都港区港南4-3-3",
+   "lat": 35.631003,
+   "lon": 139.749144,
+   "closed": false,
+   "kinds": [
+    "flood"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "高陵中学校",
+   "address": "東京都港区西麻布4-14-8",
+   "lat": 35.656892,
+   "lon": 139.720523,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "高輪子ども中高生プラザ",
+   "address": "東京都港区高輪1-4-35",
+   "lat": 35.642382,
+   "lon": 139.734824,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "高輪台小学校",
+   "address": "東京都港区高輪2-8-24",
+   "lat": 35.636174,
+   "lon": 139.73437,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "千代田区",
+   "name": "麹町小学校",
+   "address": "東京都千代田区麹町2-8",
+   "lat": 35.685356,
+   "lon": 139.739761,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "千代田区",
+   "name": "麹町中学校",
+   "address": "東京都千代田区平河町2-5-1",
+   "lat": 35.680571,
+   "lon": 139.738645,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "中央区",
+   "name": "阪本小学校",
+   "address": "東京都中央区日本橋兜町15-18",
+   "lat": 35.679714,
+   "lon": 139.776805,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "札の辻スクエア(産業振興センター)",
+   "address": "東京都港区芝5-36-4",
+   "lat": 35.645067,
+   "lon": 139.744695,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "三田いきいきプラザ",
+   "address": "東京都港区芝4-1-17",
+   "lat": 35.648793,
+   "lon": 139.749751,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "三田中学校",
+   "address": "東京都港区三田4-13-13",
+   "lat": 35.645328,
+   "lon": 139.741022,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "品川区",
+   "name": "三木小学校",
+   "address": "東京都品川区西品川3-16-28",
+   "lat": 35.614922,
+   "lon": 139.726959,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "芝浦港南区民センター",
+   "address": "東京都港区芝浦4-13-1",
+   "lat": 35.640548,
+   "lon": 139.748568,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "芝浦小学校",
+   "address": "東京都港区芝浦4-8-18",
+   "lat": 35.638412,
+   "lon": 139.746409,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "芝小学校",
+   "address": "東京都港区芝2-21-3",
+   "lat": 35.650966,
+   "lon": 139.750092,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "中央区",
+   "name": "十思スクエア",
+   "address": "東京都中央区日本橋小伝馬町5-1",
+   "lat": 35.690964,
+   "lon": 139.777091,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "千代田区",
+   "name": "上智大学",
+   "address": "東京都千代田区紀尾井町7-1",
+   "lat": 35.684964,
+   "lon": 139.731633,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "中央区",
+   "name": "城東小学校",
+   "address": "東京都中央区八重洲2-2-1",
+   "lat": 35.679164,
+   "lon": 139.769081,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "品川区",
+   "name": "城南小学校",
+   "address": "東京都品川区南品川2-8-21",
+   "lat": 35.612305,
+   "lon": 139.74411,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "中央区",
+   "name": "常盤小学校",
+   "address": "東京都中央区日本橋本石町4-4-26",
+   "lat": 35.688267,
+   "lon": 139.77055,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "千代田区",
+   "name": "神田さくら館",
+   "address": "東京都千代田区神田司町2-16",
+   "lat": 35.693411,
+   "lon": 139.768504,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "千代田区",
+   "name": "神田一橋中学校",
+   "address": "東京都千代田区一ツ橋2-6-14",
+   "lat": 35.694133,
+   "lon": 139.756774,
+   "closed": false,
+   "kinds": [
+    "flood"
+   ]
+  },
+  {
+   "ward": "中央区",
+   "name": "晴海区民センター",
+   "address": "東京都中央区晴海4-8-1",
+   "lat": 35.652489,
+   "lon": 139.780029,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "中央区",
+   "name": "晴海西小学校・晴海西中学校",
+   "address": "東京都中央区晴海5-3-5",
+   "lat": 35.65013,
+   "lon": 139.775877,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "中央区",
+   "name": "晴海中学校",
+   "address": "東京都中央区晴海1-5-3",
+   "lat": 35.659859,
+   "lon": 139.784863,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "青山いきいきプラザ",
+   "address": "東京都港区南青山2-16-5",
+   "lat": 35.669159,
+   "lon": 139.721259,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "青山中学校",
+   "address": "東京都港区北青山1-1-9",
+   "lat": 35.674238,
+   "lon": 139.722164,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "青南いきいきプラザ",
+   "address": "東京都港区南青山4-10-1",
+   "lat": 35.666481,
+   "lon": 139.717319,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "青南小学校",
+   "address": "東京都港区南青山4-21-15",
+   "lat": 35.663463,
+   "lon": 139.716128,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "赤羽小学校",
+   "address": "東京都港区三田1-4-52",
+   "lat": 35.653027,
+   "lon": 139.742324,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "赤坂区民センター",
+   "address": "東京都港区赤坂4-18-13",
+   "lat": 35.674757,
+   "lon": 139.731694,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "千代田区",
+   "name": "専修大学",
+   "address": "東京都千代田区神田神保町3-8",
+   "lat": 35.696882,
+   "lon": 139.753962,
+   "closed": false,
+   "kinds": [
+    "flood"
+   ]
+  },
+  {
+   "ward": "品川区",
+   "name": "浅間台小学校",
+   "address": "東京都品川区南品川6-8-8",
+   "lat": 35.611416,
+   "lon": 139.736923,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "中央区",
+   "name": "泰明小学校",
+   "address": "東京都中央区銀座5-1-13",
+   "lat": 35.672253,
+   "lon": 139.761458,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "台場区民センター",
+   "address": "東京都港区台場1-5-1",
+   "lat": 35.629996,
+   "lon": 139.777122,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "品川区",
+   "name": "大井第一小学校",
+   "address": "東京都品川区大井6-1-32",
+   "lat": 35.598705,
+   "lon": 139.730713,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "品川区",
+   "name": "第一日野小学校",
+   "address": "東京都品川区西五反田6-5-32",
+   "lat": 35.622047,
+   "lon": 139.715668,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "品川区",
+   "name": "第三日野小学校",
+   "address": "東京都品川区上大崎1-19-19",
+   "lat": 35.632641,
+   "lon": 139.72435,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "品川区",
+   "name": "第四日野小学校",
+   "address": "東京都品川区西五反田4-29-9",
+   "lat": 35.608997,
+   "lon": 139.730225,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "中央区",
+   "name": "中央区役所",
+   "address": "東京都中央区築地1-1-1",
+   "lat": 35.670738,
+   "lon": 139.772061,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "中央区",
+   "name": "中央区立総合スポーツセンター",
+   "address": "東京都中央区日本橋浜町2-59-1",
+   "lat": 35.687798,
+   "lon": 139.789327,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "中央区",
+   "name": "中央小学校",
+   "address": "東京都中央区湊1-4-1",
+   "lat": 35.672165,
+   "lon": 139.778734,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "中央区",
+   "name": "佃中学校",
+   "address": "東京都中央区佃2-3-2",
+   "lat": 35.668312,
+   "lon": 139.78505,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "中央区",
+   "name": "佃島小学校",
+   "address": "東京都中央区佃2-3-1",
+   "lat": 35.668669,
+   "lon": 139.784545,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "南山小学校",
+   "address": "東京都港区元麻布3-8-15",
+   "lat": 35.657226,
+   "lon": 139.731113,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "千代田区",
+   "name": "二松学舎大学",
+   "address": "東京都千代田区三番町6-16",
+   "lat": 35.692211,
+   "lon": 139.74575,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "中央区",
+   "name": "日本橋区民センター",
+   "address": "東京都中央区日本橋蛎殻町1-31-1",
+   "lat": 35.682455,
+   "lon": 139.784283,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "中央区",
+   "name": "日本橋小学校",
+   "address": "東京都中央区日本橋人形町1-1-17",
+   "lat": 35.684822,
+   "lon": 139.781521,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "中央区",
+   "name": "日本橋中学校浜町校舎",
+   "address": "東京都中央区日本橋浜町2-59-1",
+   "lat": 35.687116,
+   "lon": 139.789085,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "千代田区",
+   "name": "日本歯科大学",
+   "address": "東京都千代田区富士見1-9-20",
+   "lat": 35.697812,
+   "lon": 139.745785,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "千代田区",
+   "name": "日本大学会館",
+   "address": "東京都千代田区九段南4-8-24",
+   "lat": 35.690997,
+   "lon": 139.737529,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "千代田区",
+   "name": "日本大学経済学部",
+   "address": "東京都千代田区神田三崎町1-3-2",
+   "lat": 35.700213,
+   "lon": 139.756192,
+   "closed": false,
+   "kinds": [
+    "flood"
+   ]
+  },
+  {
+   "ward": "千代田区",
+   "name": "日本大学歯学部",
+   "address": "東京都千代田区神田駿河台1-8-13",
+   "lat": 35.698068,
+   "lon": 139.763883,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "千代田区",
+   "name": "日本大学通信教育学部",
+   "address": "東京都千代田区九段南4-8-28",
+   "lat": 35.691367,
+   "lon": 139.737959,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "千代田区",
+   "name": "日本大学法学部1",
+   "address": "東京都千代田区神田三崎町2-1-3",
+   "lat": 35.699858,
+   "lon": 139.75544,
+   "closed": false,
+   "kinds": [
+    "flood"
+   ]
+  },
+  {
+   "ward": "千代田区",
+   "name": "日本大学法学部2",
+   "address": "東京都千代田区西神田2-7-10",
+   "lat": 35.699457,
+   "lon": 139.755305,
+   "closed": false,
+   "kinds": [
+    "flood"
+   ]
+  },
+  {
+   "ward": "千代田区",
+   "name": "日本大学理工学部1",
+   "address": "東京都千代田区神田駿河台1-8-14",
+   "lat": 35.697587,
+   "lon": 139.763601,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "千代田区",
+   "name": "日本大学理工学部2",
+   "address": "東京都千代田区神田駿河台3-11-2",
+   "lat": 35.697444,
+   "lon": 139.764936,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "白金の丘学園白金の丘小・中学校",
+   "address": "東京都港区白金4-1-12",
+   "lat": 35.643672,
+   "lon": 139.726904,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "白金台いきいきプラザ",
+   "address": "東京都港区白金台4-8-5",
+   "lat": 35.6377,
+   "lon": 139.725011,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "飯倉いきいきプラザ",
+   "address": "東京都港区東麻布2-16-11",
+   "lat": 35.656942,
+   "lon": 139.740899,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "千代田区",
+   "name": "番町小学校",
+   "address": "東京都千代田区六番町8",
+   "lat": 35.688112,
+   "lon": 139.734079,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "品川区",
+   "name": "品川学園",
+   "address": "東京都品川区北品川3-9-30",
+   "lat": 35.617058,
+   "lon": 139.738342,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "品川区",
+   "name": "浜川小学校",
+   "address": "東京都品川区南大井4-3-27",
+   "lat": 35.597939,
+   "lon": 139.735626,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "千代田区",
+   "name": "富士見みらい館",
+   "address": "東京都千代田区富士見1-10-3",
+   "lat": 35.697411,
+   "lon": 139.74621,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "千代田区",
+   "name": "法政大学",
+   "address": "東京都千代田区富士見2-15-3",
+   "lat": 35.69609,
+   "lon": 139.743085,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "品川区",
+   "name": "芳水小学校",
+   "address": "東京都品川区大崎3-12-22",
+   "lat": 35.618809,
+   "lon": 139.724792,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "中央区",
+   "name": "豊海小学校",
+   "address": "東京都中央区豊海町3-1",
+   "lat": 35.653487,
+   "lon": 139.771411,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "本村小学校",
+   "address": "東京都港区南麻布3-9-33",
+   "lat": 35.649779,
+   "lon": 139.729964,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "麻布子ども中高生プラザ・ありすいきいきプラザ",
+   "address": "東京都港区南麻布4-6-7",
+   "lat": 35.651053,
+   "lon": 139.72745,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "麻布小学校",
+   "address": "東京都港区麻布台1-5-15",
+   "lat": 35.661842,
+   "lon": 139.738504,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "千代田区",
+   "name": "明治大学",
+   "address": "東京都千代田区神田駿河台1-1",
+   "lat": 35.697468,
+   "lon": 139.761495,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "中央区",
+   "name": "明正小学校",
+   "address": "東京都中央区新川2-13-4",
+   "lat": 35.675888,
+   "lon": 139.781853,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "中央区",
+   "name": "明石小学校",
+   "address": "東京都中央区明石町1-15",
+   "lat": 35.668714,
+   "lon": 139.776335,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "中央区",
+   "name": "有馬小学校",
+   "address": "東京都中央区日本橋蛎殻町2-10-23",
+   "lat": 35.683359,
+   "lon": 139.787908,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "品川区",
+   "name": "立会小学校",
+   "address": "東京都品川区東大井4-15-9",
+   "lat": 35.604801,
+   "lon": 139.739777,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "六本木中学校",
+   "address": "東京都港区六本木6-8-16",
+   "lat": 35.660894,
+   "lon": 139.732209,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "笄小学校",
+   "address": "東京都港区西麻布3-11-16",
+   "lat": 35.656452,
+   "lon": 139.724888,
+   "closed": false,
+   "kinds": [
+    "flood",
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "サン・サン赤坂(赤坂子ども中高生プラザ)",
+   "address": "東京都港区赤坂6-6-14",
+   "lat": 35.669633,
+   "lon": 139.737538,
+   "closed": false,
+   "kinds": [
+    "hightide"
+   ]
+  },
+  {
+   "ward": "千代田区",
+   "name": "旧今川中学校",
+   "address": "東京都千代田区鍛冶町2-4-2",
+   "lat": 35.69171,
+   "lon": 139.773138,
+   "closed": false,
+   "kinds": [
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "港南子ども中高生プラザ",
+   "address": "東京都港区港南4-3-7",
+   "lat": 35.631028,
+   "lon": 139.749688,
+   "closed": false,
+   "kinds": [
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "高松中学校",
+   "address": "東京都港区高輪1-16-25",
+   "lat": 35.640814,
+   "lon": 139.734212,
+   "closed": false,
+   "kinds": [
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "高輪いきいきプラザ",
+   "address": "東京都港区高輪3-18-15",
+   "lat": 35.633153,
+   "lon": 139.735756,
+   "closed": false,
+   "kinds": [
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "高輪区民センター",
+   "address": "東京都港区高輪1-16-25",
+   "lat": 35.641971,
+   "lon": 139.73399,
+   "closed": false,
+   "kinds": [
+    "hightide"
+   ]
+  },
+  {
+   "ward": "千代田区",
+   "name": "昌平童夢館",
+   "address": "東京都千代田区外神田3-4-7",
+   "lat": 35.701205,
+   "lon": 139.769863,
+   "closed": false,
+   "kinds": [
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "神明子ども中高生プラザ・神明いきいきプラザ",
+   "address": "東京都港区浜松町1-6-7",
+   "lat": 35.658824,
+   "lon": 139.757538,
+   "closed": false,
+   "kinds": [
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "西麻布いきいきプラザ",
+   "address": "東京都港区西麻布2-13-3",
+   "lat": 35.660909,
+   "lon": 139.722781,
+   "closed": false,
+   "kinds": [
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "青山小学校",
+   "address": "東京都港区南青山2-21-2",
+   "lat": 35.669966,
+   "lon": 139.719079,
+   "closed": false,
+   "kinds": [
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "赤坂いきいきプラザ",
+   "address": "東京都港区赤坂6-4-8",
+   "lat": 35.670358,
+   "lon": 139.734936,
+   "closed": false,
+   "kinds": [
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "赤坂小学校",
+   "address": "東京都港区赤坂8-13-29",
+   "lat": 35.669195,
+   "lon": 139.73124,
+   "closed": false,
+   "kinds": [
+    "hightide"
+   ]
+  },
+  {
+   "ward": "千代田区",
+   "name": "都立一橋高校",
+   "address": "東京都千代田区東神田1-12-13",
+   "lat": 35.694549,
+   "lon": 139.781,
+   "closed": false,
+   "kinds": [
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "南麻布いきいきプラザ",
+   "address": "東京都港区南麻布1-5-26",
+   "lat": 35.651408,
+   "lon": 139.735148,
+   "closed": false,
+   "kinds": [
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "白金いきいきプラザ",
+   "address": "東京都港区白金3-10-12",
+   "lat": 35.644881,
+   "lon": 139.730975,
+   "closed": false,
+   "kinds": [
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "白金小学校",
+   "address": "東京都港区白金台1-4-26",
+   "lat": 35.636767,
+   "lon": 139.728694,
+   "closed": false,
+   "kinds": [
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "豊岡いきいきプラザ",
+   "address": "東京都港区三田5-7-7",
+   "lat": 35.646547,
+   "lon": 139.739558,
+   "closed": false,
+   "kinds": [
+    "hightide"
+   ]
+  },
+  {
+   "ward": "港区",
+   "name": "麻布区民センター",
+   "address": "東京都港区六本木5-16-45",
+   "lat": 35.660657,
+   "lon": 139.735062,
+   "closed": false,
+   "kinds": [
+    "hightide"
+   ]
+  }
+ ]
+}
