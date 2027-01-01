@@ -6,7 +6,7 @@ import { hasRouting, getRoute } from './routing.js';
 import { chooseShelters, floodedLength } from './plan.js';
 import { loadGraph, planRoutes } from './roads.js';
 import { inMinatoArea } from './geo.js';
-import { meters, walkText, floodText, avoidLabel, noAvoidText } from './text.js';
+import { meters, walkText, floodText, avoidLabel, noAvoidText, routeNotes } from './text.js';
 
 const $ = (id) => document.getElementById(id);
 const h = (tag, props = {}, ...kids) => {
@@ -19,6 +19,7 @@ const notice = (msg) => $('notices').append(h('p', { textContent: msg }));
 let kind = 'flood';
 let base = []; // 避難所（浸水深なし）
 let shelters = []; // 避難所（今の災害種別の浸水深つき）
+let slow = false; // ゆっくり歩く人（高齢者・子ども連れなど）
 let origin = null;
 let job = 0; // 古い検索結果が後から上書きするのを防ぐ番号
 
@@ -67,7 +68,7 @@ async function findRoutes(p, targets, k, depthFn) {
   let plans = targets.map(() => null);
   if (g) {
     try {
-      plans = await planRoutes(g, p, targets, k, depthFn);
+      plans = await planRoutes(g, p, targets, k, depthFn, { slow });
     } catch (e) {
       console.error(e);
     }
@@ -87,7 +88,7 @@ async function findRoutes(p, targets, k, depthFn) {
 }
 
 function routeText(r) {
-  const { text, warn } = floodText(r.flood);
+  const { text, warn } = floodText(r.flood, slow);
   return [h('span', { textContent: walkText(r) }), h('span', { className: warn ? 'warn' : '', textContent: text })];
 }
 
@@ -147,12 +148,17 @@ async function search(p) {
   const select = (s, li) => {
     ul.querySelectorAll('li.place').forEach((x) => {
       x.querySelector('button').setAttribute('aria-pressed', String(x === li));
-      x.querySelector('.routes')?.remove();
+      x.querySelectorAll('.routes, .note').forEach((e) => e.remove());
     });
+    const note = (r, other) => {
+      li.querySelectorAll('.note').forEach((e) => e.remove());
+      li.append(...routeNotes(r, other, slow).map((t) => h('p', { className: 'note warn', textContent: t })));
+    };
     if (!s.shortest) return map.setRoute({ coords: [[p.lon, p.lat], [s.lon, s.lat]] }, { straight: true });
     if (!s.avoid) {
       map.setRoute(s.shortest);
       if (s.compared) li.append(h('p', { className: 'routes sub', textContent: noAvoidText(s.shortest.flood) }));
+      note(s.shortest);
       return;
     }
     const box = h('div', { className: 'routes', role: 'group', ariaLabel: 'ルートの選択' });
@@ -164,6 +170,7 @@ async function search(p) {
     const show = (b, r, other, keepView) => {
       options.forEach(([x]) => x.setAttribute('aria-pressed', String(x === b)));
       map.setRoute(r, { other, keepView });
+      note(r, other);
     };
     box.append(...options.map(([b]) => b));
     li.append(box);
@@ -197,6 +204,10 @@ document.querySelectorAll('input[name=kind]').forEach((r) =>
     else { await ready; $('result').replaceChildren(intro()); }
   })
 );
+$('slow').addEventListener('change', (e) => {
+  slow = e.target.checked;
+  if (origin) search(origin);
+});
 $('light').addEventListener('change', (e) => map.setLight(e.target.checked));
 $('form').addEventListener('submit', async (e) => {
   e.preventDefault();

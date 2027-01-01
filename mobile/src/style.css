@@ -72,7 +72,12 @@ footer { margin-top: 20px; border-top: 1px solid var(--line); }
   #grip { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { #sheet { transition: none; } }
-.pick { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 4px; }
+.pick { font-weight: 700; line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-bottom: 4px; }
 .pick:empty, #sheet.open .pick { display: none; }
 #sheet:not(.open) #result p { margin-bottom: 4px; }
 @media (min-width: 700px) { .pick { display: none; } }
+#who { justify-self: start; display: flex; align-items: center; gap: 7px; height: 44px; padding: 0 12px; background: #fff; border-radius: 8px; box-shadow: 0 1px 5px #0005; font-weight: 700; font-size: 14px; cursor: pointer; }
+#who input { width: 20px; height: 20px; margin: 0; accent-color: var(--blue); }
+header { grid-template-columns: auto 1fr; }
+#form { grid-column: 1 / -1; }
+.note { margin: 8px 0; font-size: 14px; }

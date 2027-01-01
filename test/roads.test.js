@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { isWalkable, compactRoads, buildGraph, planRoutes, dijkstra } from '../src/roads.js';
 import { NONE, DEPTHS } from '../src/hazard.js';
+import { routeNotes } from '../src/text.js';
 
 // 5x5の格子状の街（約100m間隔）
 function grid() {
@@ -36,6 +37,27 @@ test('浸水した通りを迂回し、最短は直進する', async () => {
   assert.ok(r.avoid.flood.deep < 20);
   assert.ok(r.avoid.distance > r.shortest.distance);
   assert.ok(r.avoid.flood.parts.length >= 1);
+});
+test('浅い浸水は3.5倍まで許し、ゆっくり歩く人は避ける', async () => {
+  const graph = buildGraph(compactRoads(json));
+  // いちばん南の通りの約40mだけが浅く浸水
+  const shallow = async (p) => (p.lat < 35.64005 && p.lon > 139.7413 && p.lon < 139.7417 ? DEPTHS[1] : NONE);
+  const [n] = await planRoutes(graph, origin, [target], 'a', shallow);
+  const [s] = await planRoutes(graph, origin, [target], 'a', shallow, { slow: true });
+  assert.ok(n.shortest.flood.wet > 1);
+  assert.ok(s.avoid && s.avoid.flood.wet < 1);
+  if (n.avoid) assert.ok(n.avoid.distance <= s.avoid.distance + 1);
+});
+test('0.5m以上は、長い迂回でも通らない', async () => {
+  const graph = buildGraph(compactRoads(json));
+  // 中央の縦の帯が深く浸水し、いちばん北の通りだけ通れる
+  const wall = async (p) => (p.lon > 139.7419 && p.lon < 139.7425 && p.lat < 35.6434 ? deep : NONE);
+  const [r] = await planRoutes(graph, origin, [target], 'flood', wall);
+  assert.ok(r.shortest.flood.deep > 1);
+  assert.ok(r.avoid.flood.deep < 1);
+  assert.ok(r.avoid.distance > r.shortest.distance * 2);
+  assert.equal(routeNotes(r.avoid, r.shortest).length, 1); // 遠回りの注意
+  assert.match(routeNotes(r.shortest, r.avoid)[0], /徒歩では危険/);
 });
 test('全面が浸水していれば、避けるルートは出さない', async () => {
   const [r] = await planRoutes(buildGraph(compactRoads(json)), origin, [target], 'flood', async () => deep);

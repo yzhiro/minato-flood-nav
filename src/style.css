@@ -50,3 +50,5 @@ details .sub { margin: 8px 0 4px; }
 .routes { margin: 6px 0 12px 14px; }
 div.routes { display: grid; gap: 6px; }
 .places + .sub { margin-top: 10px; }
+.slow { display: block; margin: 0 0 14px; font-size: 14px; }
+.note { margin: 6px 0 8px 14px; font-size: 13px; }

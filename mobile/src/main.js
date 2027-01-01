@@ -6,7 +6,7 @@ import { MINATO, distance, inMinatoArea } from '../../src/geo.js';
 import { chooseShelters, floodedLength } from '../../src/plan.js';
 import { buildGraph, planRoutes, routeBox } from '../../src/roads.js';
 import { cellsInBox, mergeCells } from '../../src/tiles.js';
-import { meters, walkText, floodText, avoidLabel, noAvoidText } from '../../src/text.js';
+import { meters, walkText, floodText, avoidLabel, noAvoidText, routeNotes, isRisky } from '../../src/text.js';
 
 source.bases = import.meta.env.DEV ? [DIRECT, '/api/hazard'] : [DIRECT];
 source.zoom = 16;
@@ -89,6 +89,7 @@ const here = L.layerGroup().addTo(map);
 
 /* ---------- 状態 ---------- */
 let kind = 'flood';
+let slow = false; // ゆっくり歩く人（高齢者・子ども連れなど）
 let origin = null;
 let job = 0; // 古い検索結果が後から上書きするのを防ぐ番号
 let shelters = [];
@@ -173,7 +174,7 @@ function drawRoute(main, other, { straight = false, fit = true } = {}) {
 }
 
 const spans = (r) => {
-  const f = floodText(r.flood);
+  const f = floodText(r.flood, slow);
   return [h('span', { textContent: walkText(r) }), h('span', { textContent: f.text, className: f.warn ? 'warn' : '' })];
 };
 
@@ -234,7 +235,7 @@ async function search(o, { zoom = true } = {}) {
   let plans = candidates.map(() => null);
   try {
     const g = await loadRoads(routeBox([o, ...candidates]));
-    if (g) plans = await planRoutes(g, o, candidates, k, depthFn);
+    if (g) plans = await planRoutes(g, o, candidates, k, depthFn, { slow });
   } catch (e) {
     console.error(e);
   }
@@ -246,13 +247,22 @@ async function search(o, { zoom = true } = {}) {
   const select = (s, li, fit = true) => {
     ul.querySelectorAll('.place').forEach((x) => {
       x.firstChild.setAttribute('aria-pressed', String(x === li));
-      x.querySelector('.routes')?.remove();
+      x.querySelectorAll('.routes, .note').forEach((e) => e.remove());
     });
-    const label = (r) => { pick.textContent = `${r ? walkText(r) : `直線で${meters(s.direct)}`} → ${s.name}`; };
+    const note = (r, other) => {
+      li.querySelectorAll('.note').forEach((e) => e.remove());
+      li.append(...routeNotes(r, other, slow).map((t) => p(t, 'note warn')));
+    };
+    const label = (r) => {
+      const risky = r && isRisky(r.flood, slow);
+      pick.classList.toggle('warn', Boolean(risky));
+      pick.textContent = (risky ? '危険な区間あり・' : '') + `${r ? walkText(r) : `直線で${meters(s.direct)}`} → ${s.name}`;
+    };
     label(s.avoid ?? s.shortest);
     if (!s.shortest) return drawRoute({ coords: [[o.lon, o.lat], [s.lon, s.lat]] }, null, { straight: true, fit });
     if (!s.avoid) {
       li.append(p(noAvoidText(s.shortest.flood), 'routes'));
+      note(s.shortest);
       return drawRoute(s.shortest, null, { fit });
     }
     const opts = [[avoidLabel(s.avoid), s.avoid, s.shortest], ['最短', s.shortest, s.avoid]].map(([title, r, other]) => {
@@ -263,6 +273,7 @@ async function search(o, { zoom = true } = {}) {
     const show = (b, r, other, f) => {
       opts.forEach(([x]) => x.setAttribute('aria-pressed', String(x === b)));
       label(r);
+      note(r, other);
       drawRoute(r, other, { fit: f });
     };
     li.append(h('div', { className: 'routes', role: 'group', ariaLabel: 'ルートの選択' }, ...opts.map(([b]) => b)));
@@ -292,6 +303,11 @@ document.querySelectorAll('input[name=kind]').forEach((r) =>
     drawShelters();
     if (origin) search(origin, { zoom: false });
   }));
+
+$('slow').addEventListener('change', (e) => {
+  slow = e.target.checked;
+  if (origin) search(origin, { zoom: false });
+});
 
 $('locate').addEventListener('click', () => {
   if (!isSecureContext || !navigator.geolocation) {

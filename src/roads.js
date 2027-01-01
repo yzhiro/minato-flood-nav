@@ -5,8 +5,20 @@ import { floodedLength } from './plan.js';
 const WALK_SPEED = 1.2; // m/秒（時速約4.3km）
 const SNAP_LIMIT = 200; // 道路までこれより遠い地点は対象外（m）
 
-// 1m歩く負担の重み。浸水0.5m未満は3倍、0.5m以上と不明は12倍の距離として扱う
-export const WEIGHT = { dry: 1, shallow: 3, deep: 12 };
+// 浸水した道1mを、乾いた道の何m分とみなすか。
+// 0.5m未満：国交省の地下空間の手引きの例（水深70cmで歩行速度0、その間は直線的に低下）を
+//   区分の上限0.5mに当てはめた歩行時間の比 1 / (1 - 0.5 / 0.7) = 3.5
+// avoid：他に道があるかぎり通らないための大きな値。0.5m以上は徒歩での避難が困難とされる深さで、
+//   「ゆっくり歩く人」では色の付いた道すべて、どちらの場合も浸水深が不明な道に使う
+export const WEIGHT = { shallow: 3.5, avoid: 1000, slowDeep: 4000 };
+
+/** 区間の負担。depthがnullなら不明 */
+export function weightOf(depth, slow = false) {
+  if (!depth) return slow ? WEIGHT.slowDeep : WEIGHT.avoid;
+  if (depth.rank === 0) return 1;
+  if (slow) return depth.rank >= 2 ? WEIGHT.slowDeep : WEIGHT.avoid;
+  return depth.rank >= 2 ? WEIGHT.avoid : WEIGHT.shallow;
+}
 
 const SKIP = new Set(['motorway', 'motorway_link', 'construction', 'proposed', 'raceway', 'bus_guideway', 'busway', 'elevator', 'corridor', 'platform', 'abandoned', 'razed']);
 
@@ -138,7 +150,7 @@ export function dijkstra(g, start, cost) {
 }
 
 /** 経路を探す範囲 [西, 南, 東, 北]。全地点を囲み、回り道のぶん広げる */
-export function routeBox(pts, margin = 400) {
+export function routeBox(pts, margin = 600) {
   const mLat = margin / 111195;
   const mLon = mLat / Math.cos((pts[0].lat * Math.PI) / 180);
   return [
@@ -148,7 +160,7 @@ export function routeBox(pts, margin = 400) {
 }
 
 /** 出発地から複数の避難所へ、最短と浸水回避の2通りを求める */
-export async function planRoutes(g, origin, targets, kind, depthFn, margin = 400) {
+export async function planRoutes(g, origin, targets, kind, depthFn, { slow = false, margin = 600 } = {}) {
   const start = nearestNode(g, origin);
   const ends = targets.map((t) => nearestNode(g, t));
   if (start < 0) return targets.map(() => null);
@@ -167,15 +179,14 @@ export async function planRoutes(g, origin, targets, kind, depthFn, margin = 400
       if (rated.get(i)?.final) return;
       const segs = splitLine([a, b]);
       const ds = await Promise.all(segs.map(depthFn));
-      const cost = ds.reduce(
-        (s, d, j) => s + segs[j].length * (!d || d.rank >= 2 ? WEIGHT.deep : d.rank === 1 ? WEIGHT.shallow : WEIGHT.dry), 0);
-      rated.set(i, { cost, final: ds.every(Boolean) });
+      const sum = (who) => ds.reduce((s, d, j) => s + segs[j].length * weightOf(d, who), 0);
+      rated.set(i, { normal: sum(false), slow: sum(true), final: ds.every(Boolean) });
     })
   );
 
   const trees = {
     shortest: dijkstra(g, start, (e) => (use.has(e) ? g.edges[e].len : Infinity)),
-    avoid: dijkstra(g, start, (e) => (use.has(e) ? rated.get(e).cost : Infinity)),
+    avoid: dijkstra(g, start, (e) => (use.has(e) ? rated.get(e)[slow ? 'slow' : 'normal'] : Infinity)),
   };
   const trace = async (tree, t, end) => {
     if (end < 0 || !tree.dist.has(end)) return null;
@@ -193,7 +204,10 @@ export async function planRoutes(g, origin, targets, kind, depthFn, margin = 400
       const s = shortest.flood;
       const a = avoid.flood;
       // 実際に浸水区間が減るときだけ、別ルートとして見せる
-      const better = !a.unknown && !s.unknown && (s.deep - a.deep >= 10 || (a.deep <= s.deep && s.wet - a.wet >= 10));
+      // 危険な区間（0.5m以上。ゆっくり歩く人は色の付いた区間すべて）をなくせるなら、短くても見せる
+      const risk = slow ? 'wet' : 'deep';
+      const better = !a.unknown && !s.unknown && ((s[risk] >= 1 && a[risk] < 1)
+        || s.deep - a.deep >= 10 || (a.deep <= s.deep + 1 && s.wet - a.wet >= 10));
       return { shortest, avoid: better ? avoid : null, burden: avoid.burden };
     })
   );
