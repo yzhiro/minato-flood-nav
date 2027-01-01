@@ -201,6 +201,10 @@ async function search(o, { zoom = true } = {}) {
   if (!depth) {
     head.push(h('h1', { textContent: '浸水深を確認できません', className: 'warn' }));
     notes.push(p('データを取得できませんでした。通信状態を確かめるか、公式のハザードマップをご覧ください。'));
+  } else if (!depth.rank && around?.rank) {
+    // 1点だけの「着色なし」で安心させないよう、近くの想定を見出しにする
+    head.push(h('h1', { textContent: `すぐ近くに${around.label}の浸水想定`, className: 'warn' }));
+    caution.push(p('選んだ地点は着色なしですが、周囲約30mに想定があります。', 'sub'));
   } else if (!depth.rank) {
     {
     head.push(h('h1', { textContent: '浸水想定の着色なし' }));
@@ -208,7 +212,7 @@ async function search(o, { zoom = true } = {}) {
   }
   } else head.push(h('h1', { textContent: `想定浸水深 ${depth.label}`, className: depth.rank >= 2 ? 'warn' : '' }));
   head.push(pick);
-  if (depth && around?.max > depth.max) head.push(p(`周囲約30mに${around.label}の想定があります。`, 'warn'));
+  if (depth?.rank && around?.max > depth.max) head.push(p(`周囲約30mに${around.label}の想定があります。`, 'warn'));
   else if (depth && !around) head.push(p('周囲の浸水想定は確認できません。', 'warn'));
   if (o.address) notes.push(p('住所の代表地点1か所の結果です。地図で目的の建物をタップして確かめてください。', 'sub'));
   if (o.accuracy > 30) notes.push(p(`現在地には約${Math.round(o.accuracy)}mの誤差があります。ずれているときは地図をタップしてください。`, 'sub'));
@@ -272,7 +276,7 @@ async function search(o, { zoom = true } = {}) {
     ul.append(li);
   }
   out.replaceChildren(...head, h('h2', { textContent: '浸水想定の外にある避難所' }), ul,
-    skipped.length && p(`より近くても候補から外した避難所：${skipped.map((s) => `${s.name}（${s.depth ? s.depth.label : '浸水深不明'}）`).join('、')}`, 'sub'),
+    skipped.length > 0 && p(`より近くても候補から外した避難所：${skipped.map((s) => `${s.name}（${s.depth ? s.depth.label : '浸水深不明'}）`).join('、')}`, 'sub'),
     ...notes);
   select(list[0], ul.firstChild);
 }
