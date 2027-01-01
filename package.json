@@ -1,0 +1,19 @@
+{
+  "name": "minato-flood-nav",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "vite": "^6.3.5",
+    "vite-plugin-cesium": "^1.2.23"
+  },
+  "dependencies": {
+    "cesium": "^1.130.0"
+  }
+}

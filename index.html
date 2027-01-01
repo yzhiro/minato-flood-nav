@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>港区 浸水・避難ナビ（試作）</title>
+  </head>
+  <body>
+    <div id="map"></div>
+    <aside>
+      <h1>港区 浸水・避難ナビ <small>試作</small></h1>
+      <p class="caution">実際の避難には使わず、<a href="https://www.city.minato.tokyo.jp/" target="_blank" rel="noopener">港区</a>の最新情報と公式ハザードマップに従ってください。</p>
+      <form id="form">
+        <label for="address">住所</label>
+        <div><input id="address" placeholder="例：芝浦1丁目" autocomplete="off" /><button>調べる</button></div>
+      </form>
+      <fieldset>
+        <legend>災害の種類</legend>
+        <label><input type="radio" name="kind" value="flood" checked />洪水</label>
+        <label><input type="radio" name="kind" value="hightide" />高潮</label>
+      </fieldset>
+      <section id="result" aria-live="polite"></section>
+      <details open>
+        <summary>凡例と表示設定</summary>
+        <p class="sub">想定浸水深（想定最大規模）</p>
+        <ul id="legend"></ul>
+        <p class="sub">避難所</p>
+        <ul class="dots"><li><i class="ok"></i>浸水想定の外</li><li><i class="wet"></i>浸水想定の中</li><li><i class="na"></i>使用不可・不明</li></ul>
+        <label class="light"><input type="checkbox" id="light" />軽量表示（動きが重いとき）</label>
+      </details>
+      <div id="notices"></div>
+      <p class="source">出典：国土交通省 PLATEAU／ハザードマップポータルサイト／国土地理院／港区オープンデータ（CC BY）を加工して作成</p>
+    </aside>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
