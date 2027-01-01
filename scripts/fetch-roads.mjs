@@ -17,7 +17,7 @@ for (let round = 1; round <= 2 && !saved; round++) {
     try {
       const res = await fetch(url, {
         method: 'POST',
-        headers: { 'User-Agent': 'minato-flood-nav/0.2', 'Content-Type': 'application/x-www-form-urlencoded' },
+        headers: { 'User-Agent': 'toshin-flood-nav/0.2', 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({ data: query }),
         signal: AbortSignal.timeout(60000),
       });

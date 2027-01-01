@@ -26,7 +26,7 @@ async function getBox(box) {
       try {
         const res = await fetch(url, {
           method: 'POST',
-          headers: { 'User-Agent': 'minato-flood-nav/0.4', 'Content-Type': 'application/x-www-form-urlencoded' },
+          headers: { 'User-Agent': 'toshin-flood-nav/0.4', 'Content-Type': 'application/x-www-form-urlencoded' },
           body: new URLSearchParams({ data: query }),
           signal: AbortSignal.timeout(75000),
         });

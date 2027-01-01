@@ -1,11 +1,11 @@
-# 港区 浸水・避難ナビ（試作）
+# 都心 浸水・避難ナビ（試作）
 
-地図の地点や住所を選ぶと、想定される浸水の深さと、**浸水区間を減らす避難ルート**を3Dの街並みの上に表示するWebアプリです。東京都港区を対象にした個人開発の試作です。軽い2D地図の[スマホ版](https://yzhiro.github.io/minato-flood-nav/)は、港区と隣り合う千代田・中央・新宿・江東・品川・渋谷の計7区に対応しています。
+地図の地点や住所を選ぶと、想定される浸水の深さと、**浸水区間を減らす避難ルート**を3Dの街並みの上に表示するWebアプリです。個人開発の試作です。3DのPC版は東京都港区に、軽い2D地図の[スマホ版](https://yzhiro.github.io/toshin-flood-nav/)は、港区と隣り合う千代田・中央・新宿・江東・品川・渋谷の計7区に対応しています。以前の名前は `minato-flood-nav` です。
 
 ![芝浦3丁目から避難所までのルートを、浸水想定と3Dの建物に重ねた画面](docs/screenshot.jpg)
 
 > [!WARNING]
-> 実際の避難には使わないでください。港区の最新情報と公式ハザードマップが優先です。
+> 実際の避難には使わないでください。各区の最新情報と公式ハザードマップが優先です。
 
 ## できること
 
@@ -69,8 +69,8 @@ flowchart LR
 [Node.js](https://nodejs.org/)（LTS版）が必要です。
 
 ```bash
-git clone https://github.com/yzhiro/minato-flood-nav.git
-cd minato-flood-nav
+git clone https://github.com/yzhiro/toshin-flood-nav.git
+cd toshin-flood-nav
 npm install
 npm run roads   # 道路データの取得（最初の1回だけ）
 npm run dev
