@@ -15,6 +15,7 @@ export const JA = {
   dangerNow: '徒歩では危険な区間があります。外へ出ず、建物の上の階へ移ることを先に考えてください。',
   unsure: '浸水想定を確認できない区間があります。公式のハザードマップで確かめてください。',
   longer: (dist, min) => `最短より${dist}（約${min}分）長い道です。歩いている間に浸水が広がるおそれがあるため、早めの避難が前提です。`,
+  longerNow: (dist, min) => `最短より${dist}（約${min}分）長い道です。歩いている間に浸水が広がるおそれがあります。`,
 };
 
 /** そのルートに、徒歩では危険とみなす区間があるか */
@@ -41,7 +42,7 @@ export function makeText(W) {
       else if (r.flood.unknown) notes.push(W.unsure);
       const extra = other ? r.distance - other.distance : 0;
       if (extra >= 300 && r.distance >= other.distance * 1.5) {
-        notes.push(W.longer(meters(extra), Math.round((r.duration - other.duration) / 60)));
+        notes.push((when === 'during' ? W.longerNow : W.longer)(meters(extra), Math.round((r.duration - other.duration) / 60)));
       }
       return notes;
     },

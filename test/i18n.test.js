@@ -108,3 +108,16 @@ test('避難する時期で、危険な道の注意が変わる', () => {
   assert.match(makeText(en.words).routeNotes(r, null, false, 'before')[0], /only before flooding starts.*If flooding has started, stay inside/);
   assert.match(makeText(en.words).routeNotes(r, null, false, 'during')[0], /^Part of this route is dangerous.*higher floor/);
 });
+
+test('浸水中の遠回りの注意では、早めの避難を勧めない', () => {
+  const r = { distance: 2900, duration: 2400, flood: { wet: 690, deep: 170, unknown: false } };
+  const other = { distance: 540, duration: 480 };
+  const early = /早め|早く|early/;
+  for (const T of Object.values(LANGS)) {
+    const X = makeText(T.words);
+    const during = X.routeNotes(r, other, false, 'during').map(plain);
+    assert.equal(during.length, 2);
+    for (const t of during) assert.ok(!early.test(t), t);
+    assert.match(plain(X.routeNotes(r, other, false, 'before').at(-1)), early);
+  }
+});
