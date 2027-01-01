@@ -23,8 +23,8 @@ const h = (tag, props = {}, ...kids) => {
 // 結果欄を差し替える。条件に合わず空になった項目（false・0など）は表示しない
 const fill = (...kids) => $('result').replaceChildren(...kids.filter(Boolean));
 const p = (textContent, className = '') => h('p', { textContent, className });
-const getJson = async (url) => {
-  const res = await fetch(url);
+const getJson = async (url, options) => {
+  const res = await fetch(url, options);
   if (!res.ok) throw new Error(`${url}: ${res.status}`);
   return res.json();
 };
@@ -168,21 +168,27 @@ async function findShelters(o, k) {
   // いちばん近い候補よりずっと遠いものは外す（長い道を勧めず、通信も減らす）
   const limit = (chosen.candidates[0]?.direct ?? 0) * 2 + 500;
   chosen.candidates = chosen.candidates.filter((s) => s.direct <= limit);
-  return { ...chosen, near: seen.slice(0, 3).map((s) => ({ ...s, direct: distance(o, s) })) };
+  const nearest = chosen.candidates[0]?.direct ?? FAR;
+  const unregistered = shelters.filter((s) => !s.closed && !fits(s, k) && distance(o, s) < nearest).sort((a, b) => distance(o, a) - distance(o, b)).slice(0, 3);
+  return { ...chosen, unregistered, near: seen.slice(0, 3).map((s) => ({ ...s, direct: distance(o, s) })) };
 }
 
 /* ---------- 道路（必要な区画だけ） ---------- */
-const roadIndex = getJson('./data/roads/index.json').catch((e) => { console.error(e); return null; });
+const roadIndex = getJson('./data/roads/index.json', { cache: 'no-cache' }).catch((e) => { console.error(e); return null; });
 const cells = new Map();
 let graph = null;
 async function loadRoads(box) {
   const index = await roadIndex;
   if (!index) return null;
-  const need = cellsInBox(box).filter((k) => index.cells.includes(k) && !cells.has(k));
+  const all = cellsInBox(box).filter((k) => index.cells.includes(k));
+  const need = all.filter((k) => !cells.has(k));
   const got = await Promise.all(need.map(async (k) => [k, await getJson(`./data/roads/${k}.json`)]));
   for (const [k, c] of got) cells.set(k, c);
-  if (got.length || !graph) graph = buildGraph(mergeCells([...cells.values()]));
-  return graph;
+  // 今回の範囲だけで組み立てる。前に調べた離れた地域を混ぜると、
+  // そちらが道路網の本体とみなされ、今いる場所の道が使われなくなる
+  const id = all.join();
+  if (graph?.id !== id) graph = { id, g: buildGraph(mergeCells(all.map((k) => cells.get(k)))) };
+  return graph.g;
 }
 
 /* ---------- 経路の表示 ---------- */
@@ -262,7 +268,8 @@ async function search(o, { zoom = true } = {}) {
     head.splice(head.indexOf(pick), 0, h('p', { className: 'warn' }, `${ward.name}の${HAZARDS[k].label}用の避難先は未収録です。`, link(ward, '区の案内'), 'を確かめてください。'));
   }
 
-  const { candidates, skipped, near } = await findShelters(o, k);
+  const { candidates, skipped, near, unregistered } = await findShelters(o, k);
+  const others = unregistered.length > 0 && p(`近くにありますが、国のデータで${HAZARDS[k].label}用の登録を確認できない施設：${unregistered.map((s) => s.name).join('、')}`, 'sub');
   if (id !== job) return;
   drawShelters();
   if (!candidates.length) {
@@ -272,6 +279,7 @@ async function search(o, { zoom = true } = {}) {
       near.length > 0 && h('h2', { textContent: '近くの避難先（浸水想定の中・不明）' }),
       near.length > 0 && p('敷地は浸水想定の中か、確認できません。何階が使えるかと開設状況を、区に確かめてください。', 'sub'),
       near.length > 0 && h('ul', { className: 'plain' }, ...near.map((s) => h('li', { textContent: `${s.name}（${s.ward}・直線で${meters(s.direct)}・${s.depth ? `想定${s.depth.label}` : '浸水深不明'}）` }))),
+      others,
       ...notes);
   }
 
@@ -333,6 +341,7 @@ async function search(o, { zoom = true } = {}) {
   }
   fill(...head, h('h2', { textContent: '浸水想定の外にある避難先' }), ul,
     skipped.length > 0 && p(`より近くても候補から外した避難先：${skipped.map((s) => `${s.name}（${s.depth ? s.depth.label : '浸水深不明'}）`).join('、')}`, 'sub'),
+    others,
     ...notes);
   select(list[0], ul.firstChild);
 }
@@ -408,7 +417,8 @@ fill(h('h1', { textContent: '都心7区 浸水・避難ルート確認（試作�
   p('住所を入れるか、地図をタップしてください。想定される浸水の深さと、避難先までの道を調べます。'),
   p(`対応：${WARD_NAMES}`, 'sub'),
   p('平時の確認用です。災害時は各区の避難情報に従ってください。', 'warn'));
-const ready = getJson('./data/shelters.json')
+const ready = getJson('./data/shelters.json', { cache: 'no-cache' }) // 更新した避難先がすぐ出るように、毎回新しいか確かめる
+ 
   .then(async (data) => {
     shelters = data.list;
     sources = data.sources;

@@ -42,9 +42,20 @@ test('洪水用と高潮用をまとめ、港区は区民避難所を使う', ()
   const s = (name, ward) => ({ name, ward, address: '', lat: 35.65, lon: 139.79, closed: false });
   const list = mergeKinds({ flood: [s('A', '江東区'), s('B', '江東区'), s('M', '港区')], hightide: [s('A', '江東区')] });
   assert.deepEqual(list.find((x) => x.name === 'A').kinds, ['flood', 'hightide']);
-  const all = combine({ date: 'd', list: [{ name: '芝小学校' }] }, { date: 'e', list });
+  const all = combine({ date: 'd', list: [{ name: '芝小学校', lat: 35.6, lon: 139.7 }] }, { date: 'e', list });
   assert.deepEqual(all.list.map((x) => x.name), ['芝小学校', 'A', 'B']);
-  assert.equal(fits(all.list[0], 'hightide'), true);
+  assert.equal(fits(combine({ date: 'd', list: [{ name: '芝小学校' }] }, null).list[0], 'hightide'), true); // 国のデータがないとき
   assert.equal(fits(all.list[2], 'hightide'), false);
   assert.equal(combine({ date: 'd', list: [] }, null).sources.length, 1);
+});
+test('港区の区民避難所は、国のデータの災害の種類に合わせる', () => {
+  const read = (f) => JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url), 'utf8'));
+  const { list } = combine(read('shelters.json'), read('gsi-shelters.json'));
+  const kinds = (n) => list.find((s) => s.ward === '港区' && (s.name === n || (s.name.includes(n) && n !== '麻布いきいきプラザ'))).kinds;
+  assert.deepEqual(kinds('芝浦港南区民センター'), ['flood', 'hightide']);
+  assert.deepEqual(kinds('サン・サン赤坂'), ['hightide']);
+  assert.deepEqual(kinds('芝小学校'), ['flood', 'hightide']);
+  assert.deepEqual(kinds('笄小学校'), ['flood', 'hightide']);
+  assert.deepEqual(kinds('旧三光小学校'), ['flood', 'hightide']);
+  for (const n of ['エコプラザ', '東町小学校', '麻布いきいきプラザ', '芝浜小学校', 'みなとパーク芝浦', '生涯学習センター']) assert.deepEqual(kinds(n), [], n);
 });

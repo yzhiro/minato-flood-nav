@@ -1,4 +1,5 @@
 // 国土地理院「指定緊急避難場所」（市町村が登録したデータ）から、災害の種類に合う避難先を読み込む
+import { distance } from './geo.js';
 import { WARDS, wardAt } from './wards.js';
 
 // 洪水用と高潮用は別のデータとして配信されている。地震用は混ぜない
@@ -44,10 +45,26 @@ export function mergeKinds(byKind) {
   return [...map.values()];
 }
 
-/** スマホ版が読む形。港区は区民避難所、ほかの区は指定緊急避難場所を使う */
+// 施設の種類を表す言葉を除いた、名前の固有の部分
+const core = (name) => name.normalize('NFKC').replace(/小・中学校|小学校|中学校|学園|いきいきプラザ|子ども中高生プラザ|区民センター|複合施設|仮校舎|等|旧|港区|[()・\s]/g, ' ');
+const sameName = (a, b) => {
+  if (a.normalize('NFKC') === b.normalize('NFKC')) return true; // 「芝小学校」のように固有の部分が1文字のもの
+  const [x, y] = [core(a), core(b)];
+  for (let i = 0; i + 2 <= x.length; i++) if (!x.slice(i, i + 2).includes(' ') && y.includes(x.slice(i, i + 2))) return true;
+  return false;
+};
+
+/** 区民避難所が、国のデータでどの災害用に登録されているか。なければ空 */
+export function kindsOf(s, registered) {
+  const hit = registered.filter((g) => distance(s, g) <= 60 && sameName(s.name, g.name));
+  return Object.keys(GSI_LAYERS).filter((k) => hit.some((g) => g.kinds.includes(k)));
+}
+
+/** スマホ版が読む形。港区は区民避難所のうち、国のデータにその災害用の登録があるもの、ほかの区は指定緊急避難場所を使う */
 export function combine(minato, gsi) {
   const sources = [{ type: '区民避難所', from: '港区オープンデータ', date: minato.date }];
-  const list = minato.list.map((s) => ({ ward: '港区', type: 0, ...s }));
+  const registered = gsi?.list.filter((g) => g.ward === '港区') ?? [];
+  const list = minato.list.map((s) => ({ ward: '港区', type: 0, ...s, ...(registered.length ? { kinds: kindsOf(s, registered) } : {}) }));
   if (gsi) {
     sources.push({ type: '指定緊急避難場所', from: '国土地理院（各区が登録したデータ）', date: gsi.date });
     list.push(...gsi.list.filter((s) => s.ward !== '港区').map((s) => ({ type: 1, ...s })));
@@ -55,5 +72,5 @@ export function combine(minato, gsi) {
   return { sources, list };
 }
 
-/** その災害の避難先か。kindsがないもの（港区の区民避難所）は両方に使う */
+/** その災害の避難先か。kindsがないものは両方に使う */
 export const fits = (s, kind) => !s.kinds || s.kinds.includes(kind);
