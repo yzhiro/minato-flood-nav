@@ -22,20 +22,21 @@ export async function createMap(el, { onPick, onError }) {
   });
   const { scene, camera } = viewer;
   const redraw = () => scene.requestRender();
-  scene.globe.baseColor = css('#dfe5e6');
+  scene.globe.baseColor = css('#ffffff');
   scene.globe.depthTestAgainstTerrain = true;
   scene.skyAtmosphere.show = false;
   scene.fog.enabled = true;
   viewer.cesiumWidget.screenSpaceEventHandler.removeInputAction(Cesium.ScreenSpaceEventType.LEFT_DOUBLE_CLICK);
 
   const rect = Cesium.Rectangle.fromDegrees(MINATO.west, MINATO.south, MINATO.east, MINATO.north);
-  viewer.imageryLayers.addImageryProvider(
+  const baseMap = viewer.imageryLayers.addImageryProvider(
     new Cesium.UrlTemplateImageryProvider({
       url: 'https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',
       maximumLevel: 18,
       credit: new Cesium.Credit('<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">地理院タイル</a>', true),
     })
   );
+  baseMap.alpha = 0.5; // 地図の文字を淡くし、浸水の色と経路を目立たせる
   const hazardLayers = {};
   for (const kind of Object.keys(HAZARDS)) {
     const layer = viewer.imageryLayers.addImageryProvider(
@@ -51,6 +52,15 @@ export async function createMap(el, { onPick, onError }) {
   }
 
   // 地形：トークンがあり、読み込めたときだけ使う
+  // 画面の拡大率に合わせて細かく描く（GPU負荷を抑えるため1.5倍まで）
+  viewer.useBrowserRecommendedResolution = false;
+  const setQuality = (light) => {
+    const dpr = window.devicePixelRatio || 1;
+    viewer.resolutionScale = (light ? 0.75 : Math.min(dpr, 1.5)) / dpr;
+    scene.globe.maximumScreenSpaceError = light ? 2 : 1.3; // 小さいほど地図が細かい
+  };
+  setQuality(false);
+
   let hasTerrain = false;
   if (token) {
     try {
@@ -144,7 +154,7 @@ export async function createMap(el, { onPick, onError }) {
       redraw();
     },
     setLight(on) {
-      viewer.resolutionScale = on ? 0.75 : 1;
+      setQuality(on);
       if (tileset) tileset.maximumScreenSpaceError = on ? 48 : 24;
       redraw();
     },

@@ -68,7 +68,7 @@ async function search(p) {
   }
   out.replaceChildren(h('p', { className: 'sub', textContent: '浸水想定と避難所を調べています…' }));
   await ready;
-  const depth = await depthAt(k, p);
+  const [depth, around] = await Promise.all([depthAt(k, p), depthAround(k, p, 30)]);
   if (id !== job) return;
   map.setOrigin(p, depth);
 
@@ -80,6 +80,13 @@ async function search(p) {
   } else {
     head.push(h('h2', { className: `r${Math.min(depth.rank, 4)}`, textContent: `想定浸水深 ${depth.label}` }));
   }
+  // 色の境目では1点だけの判定が誤解を招くため、周囲も知らせる
+  if (depth && around && around.max > depth.max) {
+    head.push(h('p', { className: 'warn', textContent: `周囲約30mに${around.label}の想定があります。` }));
+  } else if (depth && !around) {
+    head.push(h('p', { className: 'warn', textContent: '周囲の浸水想定は確認できません。' }));
+  }
+  if (p.address) head.push(h('p', { className: 'sub', textContent: '住所の代表地点1か所の結果です。町全体の結果ではないので、地図で目的の建物をクリックして確かめてください。' }));
   if (p.buildingHeight) head.push(h('p', { textContent: `この建物の高さ：${p.buildingHeight.toFixed(1)}m` }));
 
   if (!shelters.length) {
@@ -164,7 +171,7 @@ $('form').addEventListener('submit', async (e) => {
     if (id !== job) return;
     if (!found) return out.replaceChildren(h('p', { className: 'warn', textContent: '港区内の住所が見つかりません。「芝浦1丁目」のように入力してください。' }));
     const [lon, lat] = found.geometry.coordinates;
-    search({ lon, lat, label: found.properties.title });
+    search({ lon, lat, label: found.properties.title, address: true });
   } catch (err) {
     console.error(err);
     if (id === job) out.replaceChildren(h('p', { className: 'warn', textContent: '住所検索に接続できません。地図をクリックして地点を選んでください。' }));

@@ -43,7 +43,7 @@ export function toShelters(text) {
     .map((r) => ({ r, title: (r[iName] || '').normalize('NFKC').trim() }))
     .filter(({ title }) => title.includes('区民避難所'))
     .map(({ r, title }) => ({
-      name: title.replace(/\(区民避難所\).*$/, '').trim(),
+      name: title.replace(/^\d+\s*\.\s*/, '').replace(/\(区民避難所\).*$/, '').trim(),
       address: (r[iAddr] || '').trim(),
       lat: parseFloat(r[iLat]),
       lon: parseFloat(r[iLon]),
