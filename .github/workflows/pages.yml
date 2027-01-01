@@ -17,7 +17,7 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -32,8 +32,8 @@ jobs:
       # 道路データは週1回だけ取得し、公開サーバーへの負担を抑える
       - uses: actions/cache@v4
         with:
-          path: public/data/roads.json
-          key: roads-${{ steps.date.outputs.week }}
+          path: public/data/roads-wards.json
+          key: roads-wards-${{ steps.date.outputs.week }}
       - run: npm ci
       - run: npm test
       - run: npm run mobile:build

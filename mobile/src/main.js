@@ -2,7 +2,10 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import './style.css';
 import { HAZARDS, DEPTHS, DIRECT, MAX_ZOOM, source, tileUrl, depthAt, depthAround } from '../../src/hazard.js';
-import { MINATO, distance, inMinatoArea } from '../../src/geo.js';
+import { distance } from '../../src/geo.js';
+import { AREA, WARDS, wardAt, wardInfo, pickAddresses } from '../../src/wards.js';
+import { fits } from '../../src/gsi-shelters.js';
+import { areas } from '../../data/wards.json';
 import { chooseShelters, floodedLength } from '../../src/plan.js';
 import { buildGraph, planRoutes, routeBox } from '../../src/roads.js';
 import { cellsInBox, mergeCells } from '../../src/tiles.js';
@@ -68,8 +71,8 @@ grip.addEventListener('click', () => {
 });
 
 /* ---------- 地図 ---------- */
-const bounds = L.latLngBounds([MINATO.south, MINATO.west], [MINATO.north, MINATO.east]);
-const map = L.map('map', { zoomControl: false, preferCanvas: true, minZoom: 12, maxBounds: bounds.pad(0.4), attributionControl: false });
+const bounds = L.latLngBounds([AREA.south, AREA.west], [AREA.north, AREA.east]);
+const map = L.map('map', { zoomControl: false, preferCanvas: true, minZoom: 11, maxBounds: bounds.pad(0.3), attributionControl: false });
 L.control.attribution({ position: 'bottomleft', prefix: false }).addTo(map);
 if (matchMedia('(pointer: fine)').matches) L.control.zoom({ position: 'topright' }).addTo(map);
 map.fitBounds([[35.632, 139.728], [35.668, 139.762]]);
@@ -80,6 +83,11 @@ const hazardLayer = L.tileLayer(tileUrl('flood', DIRECT), {
   opacity: 0.65, maxZoom: 18, maxNativeZoom: MAX_ZOOM, bounds,
   attribution: '<a href="https://disaportal.gsi.go.jp/">ハザードマップポータルサイト</a>・<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>',
 }).addTo(map);
+// 対象の区の境界線
+map.createPane('wards').style.zIndex = 405;
+for (const a of areas) {
+  if (wardInfo(a.name)) L.polygon(a.rings.map((ring) => ring.map(([lon, lat]) => [lat, lon])), { pane: 'wards', color: '#3f4f58', weight: 1.5, opacity: 0.55, fill: false, interactive: false }).addTo(map);
+}
 // ルートの上に避難所と現在地の丸を重ねる
 map.createPane('lines').style.zIndex = 410;
 map.createPane('marks').style.zIndex = 420;
@@ -92,35 +100,50 @@ let kind = 'flood';
 let slow = false; // ゆっくり歩く人（高齢者・子ども連れなど）
 let origin = null;
 let job = 0; // 古い検索結果が後から上書きするのを防ぐ番号
-let shelters = [];
+let shelters = []; // 避難先。kindsがあるものは、その災害のときだけ使う
+let sources = [];
+const FAR = 3000; // 直線でこれより遠い避難先は案内しない（m）
 const rated = { flood: new Map(), hightide: new Map() }; // 避難所番号 → 浸水深
 
 function drawShelters() {
   dots.clearLayers();
+  const far = map.getZoom() < 14; // 引いた地図では点を小さくして重なりを減らす
   shelters.forEach((s, i) => {
+    if (!fits(s, kind)) return;
     const known = rated[kind].has(i);
     const d = rated[kind].get(i);
     const color = s.closed || (known && !d) ? '#66737b' : !known ? '#66737b' : d.rank ? '#c2410c' : '#0b6e4f';
     const hollow = !known && !s.closed;
-    L.circleMarker([s.lat, s.lon], { pane: 'marks', radius: 8, color: hollow ? color : '#fff', weight: hollow ? 3 : 2, fillColor: hollow ? '#fff' : color, fillOpacity: 1, bubblingMouseEvents: false })
+    L.circleMarker([s.lat, s.lon], { pane: 'marks', radius: far ? 4 : 8, color: hollow ? color : '#fff', weight: far ? 1.5 : hollow ? 3 : 2, fillColor: hollow ? '#fff' : color, fillOpacity: 1, bubblingMouseEvents: false })
       .on('click', () => showShelter(i))
       .addTo(dots);
   });
 }
+
+let wasFar = null;
+map.on('zoomend', () => {
+  const far = map.getZoom() < 14;
+  if (far !== wasFar) drawShelters();
+  wasFar = far;
+});
+
+// 何のデータによる避難先か。港区は区民避難所、ほかの区は災害の種類ごとの指定緊急避難場所
+const typeText = (s, k) => `${s.ward}・${sources[s.type]?.type ?? '避難先'}${s.kinds ? `（${HAZARDS[k].label}用）` : ''}`;
 
 async function showShelter(i) {
   const s = shelters[i];
   const k = kind;
   const id = ++job;
   lines.clearLayers();
-  const head = [h('h1', { textContent: s.name }), p(s.address, 'sub')];
+  const head = [h('h1', { textContent: s.name }), p(typeText(s, k), 'sub'), p(s.address, 'sub')];
   fill(...head, p('浸水想定を調べています…', 'sub'));
   const d = await rate(i, k);
   if (id !== job) return;
   drawShelters();
   fill(...head,
     p(`${HAZARDS[k].label}の想定浸水深：${d ? d.label : '確認できません'}`, d && !d.rank ? '' : 'warn'),
-    s.closed && p('港区のデータで、工事などのため全部または一部が使用不可とされています。', 'warn'));
+    s.closed && p('区のデータで、工事などのため全部または一部が使用不可とされています。', 'warn'),
+    d?.rank > 0 && p('敷地が浸水想定の中にあります。何階が使えるかを区に確かめてください。', 'sub'));
 }
 
 async function rate(i, k) {
@@ -132,7 +155,8 @@ async function rate(i, k) {
 
 /** 近い順に調べ、浸水想定の外の避難所が3か所見つかったら止める（通信を減らすため） */
 async function findShelters(o, k) {
-  const order = shelters.map((s, i) => [distance(o, s), i]).filter(([, i]) => !shelters[i].closed).sort((a, b) => a[0] - b[0]);
+  const order = shelters.map((s, i) => [distance(o, s), i])
+    .filter(([d, i]) => d <= FAR && !shelters[i].closed && fits(shelters[i], k)).sort((a, b) => a[0] - b[0]);
   const seen = [];
   for (let at = 0; at < order.length; at += 4) {
     const part = await Promise.all(order.slice(at, at + 4).map(async ([, i]) => ({ ...shelters[i], depth: await rate(i, k) })));
@@ -140,7 +164,11 @@ async function findShelters(o, k) {
     if (seen.filter((s) => s.depth?.rank === 0).length >= 3) break;
     if (at >= 8 && seen.every((s) => !s.depth)) break; // 通信できないときに全件を試さない
   }
-  return chooseShelters(o, seen);
+  const chosen = chooseShelters(o, seen);
+  // いちばん近い候補よりずっと遠いものは外す（長い道を勧めず、通信も減らす）
+  const limit = (chosen.candidates[0]?.direct ?? 0) * 2 + 500;
+  chosen.candidates = chosen.candidates.filter((s) => s.direct <= limit);
+  return { ...chosen, near: seen.slice(0, 3).map((s) => ({ ...s, direct: distance(o, s) })) };
 }
 
 /* ---------- 道路（必要な区画だけ） ---------- */
@@ -179,6 +207,8 @@ const spans = (r) => {
 };
 
 /* ---------- 調べる ---------- */
+const WARD_NAMES = WARDS.map((w) => w.name).join('・');
+const link = (w, text) => h('a', { href: w.url, target: '_blank', rel: 'noopener', textContent: text });
 async function search(o, { zoom = true } = {}) {
   const id = ++job;
   const k = kind;
@@ -187,8 +217,10 @@ async function search(o, { zoom = true } = {}) {
   here.clearLayers();
   L.circleMarker([o.lat, o.lon], { pane: 'marks', radius: 10, color: '#fff', weight: 3, fillColor: '#0b4f8a', fillOpacity: 1, interactive: false }).addTo(here);
   if (o.accuracy > 30) L.circle([o.lat, o.lon], { radius: o.accuracy, color: '#0b4f8a', weight: 1, fillOpacity: 0.08, interactive: false }).addTo(here);
-  if (!inMinatoArea(o)) {
-    fill(h('h1', { textContent: '港区の外です' }), p('この試作は港区だけに対応しています。港区内の地点を選んでください。'));
+  const place = wardAt(o, areas);
+  const ward = wardInfo(place);
+  if (!ward) {
+    fill(h('h1', { textContent: place ? `${place}は対象外です` : '対象の区の外です' }), p(`対応しているのは${WARD_NAMES}です。`));
     return;
   }
   if (zoom) map.setView([o.lat, o.lon], 16, { animate: false }); // 動きの途中だと、次のfitBoundsが効かない
@@ -208,10 +240,8 @@ async function search(o, { zoom = true } = {}) {
     head.push(h('h1', { textContent: `すぐ近くに${around.label}の浸水想定`, className: 'warn' }));
     caution.push(p('選んだ地点は着色なしですが、周囲約30mに想定があります。', 'sub'));
   } else if (!depth.rank) {
-    {
     head.push(h('h1', { textContent: '浸水想定の着色なし' }));
     caution.push(p('浸水しないという意味ではありません。', 'sub'));
-  }
   } else head.push(h('h1', { textContent: `想定浸水深 ${depth.label}`, className: depth.rank >= 2 ? 'warn' : '' }));
   head.push(pick);
   if (depth?.rank && around?.max > depth.max) head.push(p(`周囲約30mに${around.label}の想定があります。`, 'warn'));
@@ -221,15 +251,29 @@ async function search(o, { zoom = true } = {}) {
 
   head.push(...caution);
 
-  const busy = p('避難所までの道を調べています…', 'sub');
+  const busy = p('避難先までの道を調べています…', 'sub');
   fill(...head, busy, ...notes);
   await ready;
-  if (!shelters.length) return id === job && fill(...head, p('避難所データを読み込めませんでした。通信状態を確かめて、開き直してください。', 'warn'), ...notes);
+  if (!shelters.length) return id === job && fill(...head, p('避難先データを読み込めませんでした。通信状態を確かめて、開き直してください。', 'warn'), ...notes);
 
-  const { candidates, skipped } = await findShelters(o, k);
+  // 出発地の区のデータがないときは、隣の区の避難先だけで安心させない
+  if (!shelters.some((s) => s.ward === ward.name && fits(s, k))) {
+    // 畳んだ画面でも見えるように、避難先の名前より先に置く
+    head.splice(head.indexOf(pick), 0, h('p', { className: 'warn' }, `${ward.name}の${HAZARDS[k].label}用の避難先は未収録です。`, link(ward, '区の案内'), 'を確かめてください。'));
+  }
+
+  const { candidates, skipped, near } = await findShelters(o, k);
   if (id !== job) return;
   drawShelters();
-  if (!candidates.length) return fill(...head, p('浸水想定の外にある避難所を確認できませんでした。', 'warn'), ...notes);
+  if (!candidates.length) {
+    return fill(...head,
+      p(near.length && near.every((s) => !s.depth) ? '避難先の浸水想定を確認できませんでした。通信状態を確かめてください。' : `直線${FAR / 1000}km以内に、浸水想定の外にある避難先が見つかりません。`, 'warn'),
+      h('p', {}, '建物の上の階への避難や、早めに区の外へ移る方法も含めて、', link(ward, `${ward.name}の案内`), 'を確かめてください。'),
+      near.length > 0 && h('h2', { textContent: '近くの避難先（浸水想定の中・不明）' }),
+      near.length > 0 && p('敷地は浸水想定の中か、確認できません。何階が使えるかと開設状況を、区に確かめてください。', 'sub'),
+      near.length > 0 && h('ul', { className: 'plain' }, ...near.map((s) => h('li', { textContent: `${s.name}（${s.ward}・直線で${meters(s.direct)}・${s.depth ? `想定${s.depth.label}` : '浸水深不明'}）` }))),
+      ...notes);
+  }
 
   const depthFn = (q) => depthAt(k, q);
   let plans = candidates.map(() => null);
@@ -281,14 +325,14 @@ async function search(o, { zoom = true } = {}) {
   };
   for (const s of list) {
     const r = s.avoid ?? s.shortest;
-    const b = h('button', { type: 'button' }, h('strong', { textContent: s.name }),
+    const b = h('button', { type: 'button' }, h('strong', { textContent: s.name }), h('span', { textContent: typeText(s, k), className: 'sub' }),
       ...(r ? spans(r) : [h('span', { textContent: `直線で${meters(s.direct)}（道のりを調べられませんでした）` })]));
     const li = h('li', { className: 'place' }, b);
     b.onclick = () => select(s, li);
     ul.append(li);
   }
-  fill(...head, h('h2', { textContent: '浸水想定の外にある避難所' }), ul,
-    skipped.length > 0 && p(`より近くても候補から外した避難所：${skipped.map((s) => `${s.name}（${s.depth ? s.depth.label : '浸水深不明'}）`).join('、')}`, 'sub'),
+  fill(...head, h('h2', { textContent: '浸水想定の外にある避難先' }), ul,
+    skipped.length > 0 && p(`より近くても候補から外した避難先：${skipped.map((s) => `${s.name}（${s.depth ? s.depth.label : '浸水深不明'}）`).join('、')}`, 'sub'),
     ...notes);
   select(list[0], ul.firstChild);
 }
@@ -337,32 +381,48 @@ $('form').addEventListener('submit', async (e) => {
   if (!q) return $('address').focus();
   $('address').blur();
   const id = ++job;
+  origin = null; // 前の地点の結果と地図の線を残さない
+  lines.clearLayers();
+  here.clearLayers();
   fill(p('住所を探しています…'));
-  const word = encodeURIComponent(q.includes('港区') ? q : `東京都港区${q}`);
+  // 「港区」だけでは他県の同名の区も当たるため、区名で始まる入力には「東京都」を補う
+  const word = encodeURIComponent(WARDS.some((w) => q.startsWith(w.name)) ? `東京都${q}` : q);
   let found = null;
   for (const url of ADDRESS) {
     try { found = await getJson(`${url}?q=${word}`); break; } catch (err) { console.error(err); }
   }
   if (id !== job) return;
-  if (!found) return fill(h('h1', { textContent: '住所検索につながりません' }), p('地図をタップして地点を選んでください。'));
-  const hit = found.find((f) => f.properties.title.includes('港区') && inMinatoArea({ lon: f.geometry.coordinates[0], lat: f.geometry.coordinates[1] }));
-  if (!hit) return fill(h('h1', { textContent: '港区内の住所が見つかりません' }), p('「芝浦3丁目」のように入力してください。'));
-  const [lon, lat] = hit.geometry.coordinates;
-  search({ lon, lat, label: hit.properties.title, address: true });
+  if (!Array.isArray(found)) return fill(h('h1', { textContent: '住所検索につながりません' }), p('地図をタップして地点を選んでください。'));
+  const hits = pickAddresses(found, areas);
+  if (!hits.length) return fill(h('h1', { textContent: '対象の区に住所が見つかりません' }), p('「芝浦3丁目」「銀座4丁目」のように、町名と丁目で入力してください。'), p(`対応しているのは${WARD_NAMES}です。`, 'sub'));
+  const go = ({ lon, lat, title }) => search({ lon, lat, label: title, address: true });
+  if (hits.length === 1) return go(hits[0]);
+  // 同じ町名が複数の区にあるときは、勝手に決めずに選んでもらう
+  fill(h('h1', { textContent: 'どちらの住所ですか？' }), h('ul', { className: 'places' }, ...hits.map((x) => h('li', {},
+    h('button', { type: 'button', onclick: () => go(x) }, h('strong', { textContent: x.title }))))));
 });
 
 /* ---------- 起動 ---------- */
 $('legend').append(...DEPTHS.filter((d) => d.label !== '0.3m未満').map((d) => h('li', {}, h('i', { style: `background:rgb(${d.rgb})` }), d.label)));
-fill(h('h1', { textContent: '港区 浸水・避難ルート確認（試作）' }),
-  p('住所を入れるか、地図をタップしてください。想定される浸水の深さと、避難所までの道を調べます。'),
-  p('平時の確認用です。災害時は港区の避難情報に従ってください。', 'warn'));
+fill(h('h1', { textContent: '都心7区 浸水・避難ルート確認（試作）' }),
+  p('住所を入れるか、地図をタップしてください。想定される浸水の深さと、避難先までの道を調べます。'),
+  p(`対応：${WARD_NAMES}`, 'sub'),
+  p('平時の確認用です。災害時は各区の避難情報に従ってください。', 'warn'));
 const ready = getJson('./data/shelters.json')
-  .then(async ({ date, list }) => {
-    shelters = list;
+  .then(async (data) => {
+    shelters = data.list;
+    sources = data.sources;
     drawShelters();
     const r = await roadIndex;
-    const old = (Date.now() - new Date(date)) / 864e5 > 60;
-    $('dates').textContent = `避難所：${date}に取得${old ? '（古くなっています。港区の最新情報を確かめてください）' : ''}／道路：${r ? `${r.date}に取得` : '読み込めませんでした'}`;
+    const aged = (date) => `${date}に取得${(Date.now() - new Date(date)) / 864e5 > 60 ? '（古くなっています。各区の最新情報を確かめてください）' : ''}`;
+    $('dates').replaceChildren(
+      ...sources.map((x) => h('li', { textContent: `${x.type}：${x.from}、${aged(x.date)}` })),
+      h('li', { textContent: `道路：${r ? `${r.date}に取得` : '読み込めませんでした'}` }));
+    const none = Object.entries(HAZARDS).flatMap(([k, { label }]) => {
+      const miss = WARDS.filter((w) => !shelters.some((s) => s.ward === w.name && fits(s, k))).map((w) => w.name);
+      return miss.length ? [`${label}用：${miss.join('・')}`] : [];
+    });
+    if (none.length) $('dates').append(h('li', { className: 'warn', textContent: `避難先を収録していない区　${none.join('／')}` }));
   })
   .catch((e) => console.error(e));
 new ResizeObserver(() => map.invalidateSize()).observe($('map'));

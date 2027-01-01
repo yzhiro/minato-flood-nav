@@ -81,3 +81,5 @@ footer { margin-top: 20px; border-top: 1px solid var(--line); }
 header { grid-template-columns: auto 1fr; }
 #form { grid-column: 1 / -1; }
 .note { margin: 8px 0; font-size: 14px; }
+.plain { margin: 6px 0 12px; padding-left: 1.2em; list-style: disc; font-size: 14px; }
+.plain li + li, #dates li + li { margin-top: 4px; }

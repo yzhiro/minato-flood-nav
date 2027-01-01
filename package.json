@@ -1,7 +1,7 @@
 {
   "name": "minato-flood-nav",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,6 +9,8 @@
     "preview": "vite preview",
     "roads": "node scripts/fetch-roads.mjs",
     "shelters": "node scripts/build-mobile-data.mjs --shelters",
+    "shelters:wards": "node scripts/update-gsi.mjs",
+    "wards": "node scripts/build-wards.mjs",
     "mobile:data": "node scripts/build-mobile-data.mjs",
     "mobile": "npm run mobile:data && vite --config vite.mobile.config.js --host",
     "mobile:build": "npm run mobile:data && vite build --config vite.mobile.config.js",
