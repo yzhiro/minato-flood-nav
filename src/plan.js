@@ -35,3 +35,11 @@ export async function floodedLength(coords, depthFn) {
   });
   return { wet, deep, unknown, parts };
 }
+
+export const SMALL_DETOUR = 180; // 秒。この差までなら、浸水の前でも浸水を減らす道を勧める
+
+/** 先に勧める道。浸水の前（before）は早く着く道、それ以外は浸水を減らす道 */
+export function firstRoute({ shortest, avoid }, when) {
+  if (!avoid) return shortest;
+  return when === 'before' && avoid.duration - shortest.duration > SMALL_DETOUR ? shortest : avoid;
+}

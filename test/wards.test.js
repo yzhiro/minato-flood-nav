@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { WARDS, AREA, wardAt, wardInfo, pickAddresses } from '../src/wards.js';
+import { WARDS, AREA, wardAt, wardInfo, pickAddresses, inNamedWard } from '../src/wards.js';
 import { toGsiShelters, mergeKinds, combine, fits } from '../src/gsi-shelters.js';
 
 const { areas } = JSON.parse(readFileSync(new URL('../data/wards.json', import.meta.url), 'utf8'));
@@ -73,4 +73,14 @@ test('新宿区・渋谷区は区の一覧で補い、国のデータがあれ�
   for (const n of ['市谷小学校', '戸山小学校', '鉢山中学校', '中幡小学校', '神南小学校', '代々木中学校']) assert.ok(!list.some((s) => s.name === n), n);
   const gsi = { date: 'd', list: [{ ward: '新宿区', name: 'X', lat: 35.69, lon: 139.7, kinds: ['flood'] }] };
   assert.deepEqual(combine({ date: 'd', list: [] }, gsi, local).list.filter((s) => s.ward === '新宿区').map((s) => s.name), ['X']);
+});
+
+test('区境のすぐ近くの住所は、住所に書かれた区として扱う', () => {
+  const f = (title, lon, lat) => ({ properties: { title }, geometry: { coordinates: [lon, lat] } });
+  // 簡略化した境界線では、隣の千代田区に十数m入ってしまう実在の位置
+  const [hit] = pickAddresses([f('東京都中央区日本橋馬喰町二丁目４番５号', 139.78183, 35.695835)], areas);
+  assert.equal(hit?.ward, '中央区');
+  assert.equal(at(139.78183, 35.695835), '千代田区');
+  // 遠く離れた位置は、住所の区が書いてあっても使わない
+  assert.equal(inNamedWard({ lon: 139.7671, lat: 35.6812 }, '渋谷区', areas), false);
 });

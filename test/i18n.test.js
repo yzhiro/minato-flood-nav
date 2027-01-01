@@ -94,3 +94,17 @@ test('最初の言語は、URL・前回の選択・端末の設定の順に決�
   assert.equal(firstLang({ url: 'en', saved: 'easy', device: ['ja'] }), 'en');
   assert.equal(firstLang({ url: 'xx', saved: 'toString', device: ['ja'] }), 'ja');
 });
+
+test('避難する時期で、危険な道の注意が変わる', () => {
+  const r = { distance: 540, duration: 480, flood: { wet: 340, deep: 250, unknown: false } };
+  const safe = { ...r, flood: { wet: 0, deep: 0, unknown: false } };
+  for (const T of Object.values(LANGS)) {
+    const X = makeText(T.words);
+    const [b, d, pc] = ['before', 'during', ''].map((w) => X.routeNotes(r, null, false, w));
+    assert.deepEqual([b.length, d.length, pc.length], [1, 1, 1]);
+    assert.equal(new Set([b[0], d[0], pc[0]]).size, 3);
+    for (const w of ['before', 'during']) assert.deepEqual(X.routeNotes(safe, null, true, w), []);
+  }
+  assert.match(makeText(en.words).routeNotes(r, null, false, 'before')[0], /only before flooding starts.*If flooding has started, stay inside/);
+  assert.match(makeText(en.words).routeNotes(r, null, false, 'during')[0], /^Part of this route is dangerous.*higher floor/);
+});

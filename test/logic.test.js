@@ -41,3 +41,15 @@ test('経路の浸水区間', async () => {
   assert.ok(Math.abs(r.deep - 556) < 20);
   assert.equal((await floodedLength(line, async () => null)).unknown, true);
 });
+
+test('先に勧める道：浸水の前は早く着く道、差が3分以内なら浸水を減らす道', async () => {
+  const { firstRoute } = await import('../src/plan.js');
+  const shortest = { duration: 480 };
+  const near = { duration: 660 };
+  const far = { duration: 2400 };
+  assert.equal(firstRoute({ shortest, avoid: far }, 'before'), shortest);
+  assert.equal(firstRoute({ shortest, avoid: near }, 'before'), near);
+  assert.equal(firstRoute({ shortest, avoid: far }, 'during'), far);
+  assert.equal(firstRoute({ shortest, avoid: null }, 'before'), shortest);
+  assert.equal(firstRoute({ shortest: undefined }, 'during'), undefined);
+});

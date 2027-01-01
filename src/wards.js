@@ -55,6 +55,9 @@ export function wardAt(p, areas, near = 300) {
   return best;
 }
 
+/** 住所に書かれた区と位置が合うか。境界線は簡略化してあり十数mずれるため、区の外でもnear(m)以内なら合うとみなす */
+export const inNamedWard = (p, name, areas, near = 50) => wardAt(p, areas.filter((a) => a.name === name), near) === name;
+
 /** 住所検索の結果から、対象の区のものだけを区ごとに1件ずつ選ぶ */
 export function pickAddresses(features, areas) {
   const out = new Map();
@@ -63,7 +66,7 @@ export function pickAddresses(features, areas) {
     const [lon, lat] = f.geometry?.coordinates ?? [];
     const named = WARDS.find((w) => title.startsWith(`東京都${w.name}`));
     if (!named || out.has(named.name)) continue;
-    if (wardAt({ lon, lat }, areas) !== named.name) continue;
+    if (!inNamedWard({ lon, lat }, named.name, areas)) continue;
     out.set(named.name, { lon, lat, title, ward: named.name });
   }
   return [...out.values()];

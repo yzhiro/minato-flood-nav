@@ -11,6 +11,8 @@ export const JA = {
   cmpNone: '最短ルートに浸水想定の着色はありません。',
   cmpSame: '浸水想定の区間を今より減らせる道は見つかりませんでした。',
   danger: '徒歩では危険な区間があります。浸水前の早めの避難か、建物の上の階への避難も考えてください。',
+  beforeOnly: '途中に、浸水すると危険な区間があります。この道は、浸水が始まる前だけ使ってください。始まっていたら、外へ出ず、建物の上の階へ移ることを考えてください。',
+  dangerNow: '徒歩では危険な区間があります。外へ出ず、建物の上の階へ移ることを先に考えてください。',
   unsure: '浸水想定を確認できない区間があります。公式のハザードマップで確かめてください。',
   longer: (dist, min) => `最短より${dist}（約${min}分）長い道です。歩いている間に浸水が広がるおそれがあるため、早めの避難が前提です。`,
 };
@@ -32,10 +34,10 @@ export function makeText(W) {
     },
     avoidLabel: (r) => (r.flood.wet < 1 ? W.avoid : W.reduce),
     noAvoidText: (f) => (f.unknown ? W.cmpUnknown : f.wet < 1 ? W.cmpNone : W.cmpSame),
-    /** 選んだルートに添える注意。otherは比較相手（最短ルート） */
-    routeNotes(r, other, slow = false) {
+    /** 選んだルートに添える注意。otherは比較相手（最短ルート）。whenは避難する時期（before・during）で、PC版では指定しない */
+    routeNotes(r, other, slow = false, when = '') {
       const notes = [];
-      if (r.flood.deep >= 1 || (slow && r.flood.wet >= 1)) notes.push(W.danger);
+      if (r.flood.deep >= 1 || (slow && r.flood.wet >= 1)) notes.push({ before: W.beforeOnly, during: W.dangerNow }[when] ?? W.danger);
       else if (r.flood.unknown) notes.push(W.unsure);
       const extra = other ? r.distance - other.distance : 0;
       if (extra >= 300 && r.distance >= other.distance * 1.5) {

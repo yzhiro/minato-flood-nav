@@ -6,7 +6,7 @@ import { distance } from '../../src/geo.js';
 import { AREA, WARDS, wardAt, wardInfo, pickAddresses } from '../../src/wards.js';
 import { fits } from '../../src/gsi-shelters.js';
 import { areas } from '../../data/wards.json';
-import { chooseShelters, floodedLength } from '../../src/plan.js';
+import { chooseShelters, firstRoute } from '../../src/plan.js';
 import { buildGraph, planRoutes, routeBox } from '../../src/roads.js';
 import { cellsInBox, mergeCells } from '../../src/tiles.js';
 import { makeText, isRisky } from '../../src/text.js';
@@ -109,6 +109,7 @@ const here = L.layerGroup().addTo(map);
 
 /* ---------- 状態 ---------- */
 let kind = 'flood';
+let when = 'before'; // 避難する時期。beforeは浸水の前、duringは浸水中
 let slow = false; // ゆっくり歩く人（高齢者・子ども連れなど）
 let origin = null;
 let again = () => start(); // 今の画面を描き直す（言語を切り替えたとき）
@@ -224,7 +225,9 @@ function drawRoute(main, other, { straight = false, fit = true } = {}) {
   }
   if (!fit) return;
   const b = L.latLngBounds(latlngs([...main.coords, ...(other?.coords ?? [])]));
-  map.fitBounds(b, { paddingTopLeft: [30, 125], paddingBottomRight: [30, 45], maxZoom: 17, animate: false });
+  // 言語・現在地のボタンに避難先が隠れないよう、地図に余裕があれば下も空ける
+  const bottom = map.getSize().y > 480 ? 135 : 45;
+  map.fitBounds(b, { paddingTopLeft: [30, 177], paddingBottomRight: [30, bottom], maxZoom: 17, animate: false });
 }
 
 const spans = (r) => {
@@ -247,7 +250,7 @@ async function search(o, { zoom = true } = {}) {
   here.clearLayers();
   L.circleMarker([o.lat, o.lon], { pane: 'marks', radius: 10, color: '#fff', weight: 3, fillColor: '#0b4f8a', fillOpacity: 1, interactive: false }).addTo(here);
   if (o.accuracy > 30) L.circle([o.lat, o.lon], { radius: o.accuracy, color: '#0b4f8a', weight: 1, fillOpacity: 0.08, interactive: false }).addTo(here);
-  const place = wardAt(o, areas);
+  const place = o.ward ?? wardAt(o, areas); // 住所で調べたときは、住所の区を優先する
   const ward = wardInfo(place);
   if (!ward) {
     fill(h('h1', { text: place ? T.outWard(T.ward(place)) : T.outside }), p(T.covered(allWards())));
@@ -285,13 +288,14 @@ async function search(o, { zoom = true } = {}) {
 
   if (ward.guide) {
     const dry = depth?.rank === 0 && around?.rank === 0; // ここ自体が浸水想定の外
-    setPick(dry ? T.guideDry : T.guidePick);
+    const now = when === 'during' && !dry; // もう浸水しているかもしれないときは、外への移動を勧めない
+    setPick(dry ? T.guideDry : now ? T.guideNow : T.guidePick);
     return fill(...head,
       h('h2', { text: T.guideTitle(T.ward(ward.name)) }),
       p(T.guideWhy),
       h('ul', { className: 'plain' },
-        h('li', { text: dry ? T.guideStay : T.guideGo }),
-        !dry && h('li', { text: T.guideWhere }),
+        !now && h('li', { text: dry ? T.guideStay : T.guideGo }),
+        !dry && !now && h('li', { text: T.guideWhere }),
         h('li', { text: T.guideUp })),
       h('p', {}, h('a', { href: (T.english && ward.guideEn?.[k]) || ward.guide, target: '_blank', rel: 'noopener', text: T.guideMap(T.ward(ward.name)) })),
       ...notes);
@@ -338,7 +342,9 @@ async function search(o, { zoom = true } = {}) {
   }
   if (id !== job) return;
   const list = candidates.map((s, i) => ({ ...s, ...plans[i] }));
-  if (list.every((s) => s.shortest)) list.sort((a, b) => a.burden - b.burden);
+  // 浸水の前は早く着く順、浸水中は浸水区間の少なさも含めた順
+  const first = (s) => firstRoute(s, when);
+  if (list.every((s) => s.shortest)) list.sort((a, b) => (when === 'before' ? first(a).distance - first(b).distance : a.burden - b.burden));
 
   const ul = h('ul', { className: 'places' });
   const select = (s, li, fit = true) => {
@@ -348,21 +354,23 @@ async function search(o, { zoom = true } = {}) {
     });
     const note = (r, other) => {
       li.querySelectorAll('.note').forEach((e) => e.remove());
-      li.append(...X.routeNotes(r, other, slow).map((t) => p(t, 'note warn')));
+      li.append(...X.routeNotes(r, other, slow, when).map((t) => p(t, 'note warn')));
     };
     const label = (r) => {
       const risky = r && isRisky(r.flood, slow);
       pick.classList.toggle('warn', Boolean(risky));
-      setPick(`${risky ? T.risky : ''}${r ? X.walkText(r) : T.straight(X.meters(s.direct))} → ${s.name}`);
+      setPick(`${risky ? (when === 'before' ? T.riskyBefore : T.risky) : ''}${r ? X.walkText(r) : T.straight(X.meters(s.direct))} → ${s.name}`);
     };
-    label(s.avoid ?? s.shortest);
+    label(first(s));
     if (!s.shortest) return drawRoute({ coords: [[o.lon, o.lat], [s.lon, s.lat]] }, null, { straight: true, fit });
     if (!s.avoid) {
       li.append(p(X.noAvoidText(s.shortest.flood), 'routes'));
       note(s.shortest);
       return drawRoute(s.shortest, null, { fit });
     }
-    const opts = [[X.avoidLabel(s.avoid), s.avoid, s.shortest], [T.shortest, s.shortest, s.avoid]].map(([title, r, other]) => {
+    const pair = [[X.avoidLabel(s.avoid), s.avoid, s.shortest], [T.shortest, s.shortest, s.avoid]];
+    if (first(s) === s.shortest) pair.reverse();
+    const opts = pair.map(([title, r, other]) => {
       const b = h('button', { type: 'button' }, h('strong', { text: title }), ...spans(r));
       b.onclick = () => { show(b, r, other, false); if (!wide.matches) openSheet(false); };
       return [b, r, other];
@@ -377,7 +385,7 @@ async function search(o, { zoom = true } = {}) {
     show(...opts[0], fit);
   };
   for (const s of list) {
-    const r = s.avoid ?? s.shortest;
+    const r = first(s);
     const b = h('button', { type: 'button' }, h('strong', { text: s.name, lang: 'ja' }), h('span', { text: typeText(s, k), className: 'sub' }),
       ...(r ? spans(r) : [h('span', { text: T.noRoute(X.meters(s.direct)) })]));
     const li = h('li', { className: 'place' }, b);
@@ -399,6 +407,12 @@ document.querySelectorAll('input[name=kind]').forEach((r) =>
     kind = r.value;
     hazardLayer.setUrl(tileUrl(kind, DIRECT));
     drawShelters();
+    if (origin) search(origin, { zoom: false });
+  }));
+
+document.querySelectorAll('input[name=when]').forEach((r) =>
+  r.addEventListener('change', () => {
+    when = r.value;
     if (origin) search(origin, { zoom: false });
   }));
 
@@ -450,7 +464,7 @@ $('form').addEventListener('submit', async (e) => {
   if (!Array.isArray(found)) return say((t) => [t.searchDown, t.searchDownNote]);
   const hits = pickAddresses(found, areas);
   if (!hits.length) return say((t) => [t.notFound, t.notFoundNote, t.covered(allWards())]);
-  const go = ({ lon, lat, title }) => search({ lon, lat, label: title, address: true });
+  const go = ({ lon, lat, title, ward }) => search({ lon, lat, ward, label: title, address: true });
   if (hits.length === 1) return go(hits[0]);
   // 同じ町名が複数の区にあるときは、勝手に決めずに選んでもらう
   again = () => fill(h('h1', { text: T.which }), h('ul', { className: 'places' }, ...hits.map((x) => h('li', {},

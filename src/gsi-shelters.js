@@ -1,6 +1,6 @@
 // 国土地理院「指定緊急避難場所」（市町村が登録したデータ）から、災害の種類に合う避難先を読み込む
 import { distance } from './geo.js';
-import { WARDS, wardAt } from './wards.js';
+import { WARDS, wardAt, inNamedWard } from './wards.js';
 
 // 洪水用と高潮用は別のデータとして配信されている。地震用は混ぜない
 export const GSI_LAYERS = { flood: { id: 'skhb01', flag: 'disaster1' }, hightide: { id: 'skhb03', flag: 'disaster3' } };
@@ -23,7 +23,7 @@ export function toGsiShelters(json, kind, areas) {
     if (flag !== undefined && String(flag) !== '1') continue; // この災害には対応していない
     const ward = WARDS.find((w) => address.includes(w.name))?.name ?? (/[市区町村]/.test(address) ? null : wardAt({ lon, lat }, areas, 50));
     // 住所の区と座標の区が食い違うものは、場所が信用できないため使わない
-    if (!ward || wardAt({ lon, lat }, areas) !== ward) continue;
+    if (!ward || !inNamedWard({ lon, lat }, ward, areas)) continue;
     out.push({ ward, name: name.normalize('NFKC').trim(), address: address.normalize('NFKC').trim(), lat, lon,
       closed: /使用不可|工事中|休止|閉鎖/.test(`${name}${q.remarks ?? ''}${q['備考'] ?? ''}`.normalize('NFKC')) });
   }
