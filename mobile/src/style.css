@@ -72,3 +72,7 @@ footer { margin-top: 20px; border-top: 1px solid var(--line); }
   #grip { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { #sheet { transition: none; } }
+.pick { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 4px; }
+.pick:empty, #sheet.open .pick { display: none; }
+#sheet:not(.open) #result p { margin-bottom: 4px; }
+@media (min-width: 700px) { .pick { display: none; } }

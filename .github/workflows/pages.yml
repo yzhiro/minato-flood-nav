@@ -1,0 +1,45 @@
+# スマホ版をGitHub Pagesに公開し、週1回データを作り直す
+name: スマホ版を公開
+on:
+  push:
+    branches: [main]
+    paths: ['mobile/**', 'src/**', 'scripts/**', 'package*.json', 'vite.mobile.config.js', '.github/workflows/pages.yml']
+  schedule:
+    - cron: '17 19 * * 0' # 毎週月曜 4:17（日本時間）
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: date -u +week=%G-%V >> "$GITHUB_OUTPUT"
+        id: date
+      # 道路データは週1回だけ取得し、公開サーバーへの負担を抑える
+      - uses: actions/cache@v4
+        with:
+          path: public/data/roads.json
+          key: roads-${{ steps.date.outputs.week }}
+      - run: npm ci
+      - run: npm test
+      - run: npm run mobile:build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist-mobile
+      - uses: actions/deploy-pages@v4
+        id: deploy
