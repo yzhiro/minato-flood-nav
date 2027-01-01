@@ -29,7 +29,9 @@ export function splitLine(coords, step = 15) {
     const n = Math.max(1, Math.ceil(d / step));
     for (let k = 0; k < n; k++) {
       const t = (k + 0.5) / n;
-      out.push({ lon: a.lon + (b.lon - a.lon) * t, lat: a.lat + (b.lat - a.lat) * t, length: d / n });
+      out.push({ lon: a.lon + (b.lon - a.lon) * t, lat: a.lat + (b.lat - a.lat) * t, length: d / n,
+        from: [a.lon + (b.lon - a.lon) * (k / n), a.lat + (b.lat - a.lat) * (k / n)],
+        to: [a.lon + (b.lon - a.lon) * ((k + 1) / n), a.lat + (b.lat - a.lat) * ((k + 1) / n)] });
     }
   }
   return out;

@@ -4,6 +4,7 @@ import { HAZARDS, DEPTHS, depthAt, depthAround } from './hazard.js';
 import { loadShelters } from './shelters.js';
 import { hasRouting, getRoute } from './routing.js';
 import { chooseShelters, floodedLength } from './plan.js';
+import { loadGraph, planRoutes } from './roads.js';
 import { inMinatoArea } from './geo.js';
 
 const $ = (id) => document.getElementById(id);
@@ -29,7 +30,12 @@ $('legend').append(
 
 const map = await createMap($('map'), { onPick, onError: notice });
 if (!map.hasTerrain && !import.meta.env.VITE_CESIUM_TOKEN) notice('Cesiumのトークンが未設定のため、地形は平らに表示しています。');
-if (!hasRouting) notice('Mapboxのトークンが未設定のため、徒歩ルートの代わりに直線を表示します。');
+const roads = loadGraph()
+  .catch((e) => { console.error(e); return null; })
+  .then((g) => {
+    if (!g) notice(`道路データがないため、浸水を避けるルートは使えません。${hasRouting ? '最短ルートだけ' : '直線だけ'}を表示します。アプリを起動し直すと、もう一度取得します。`);
+    return g;
+  });
 
 function onPick({ shelter, point, buildingHeight }) {
   if (shelter) return showShelter(shelter);
@@ -54,6 +60,48 @@ async function rateShelters() {
   shelters = rated;
   map.setShelters(rated);
 }
+
+/** 道路データがあれば2通り、なければMapboxの最短だけを返す */
+async function findRoutes(p, targets, k, depthFn) {
+  const g = await roads;
+  let plans = targets.map(() => null);
+  if (g) {
+    try {
+      plans = await planRoutes(g, p, targets, k, depthFn);
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  return Promise.all(
+    targets.map(async (s, i) => {
+      if (plans[i]) return { ...s, ...plans[i], compared: true };
+      try {
+        const r = hasRouting ? await getRoute(p, s) : null;
+        if (r) return { ...s, shortest: { ...r, flood: await floodedLength(r.coords, depthFn) } };
+      } catch (e) {
+        console.error(e);
+      }
+      return s;
+    })
+  );
+}
+
+function routeText(r) {
+  const { wet, deep, unknown } = r.flood;
+  const shallow = wet - deep;
+  const text = unknown ? '浸水想定を確認できない区間があります'
+    : wet < 1 ? '浸水想定の着色なし'
+    : `浸水想定の区間：${[deep >= 1 && `0.5m以上が${meters(deep)}`, shallow >= 1 && `0.5m未満が${meters(shallow)}`].filter(Boolean).join('、')}`;
+  return [
+    h('span', { textContent: `徒歩 ${Math.ceil(r.duration / 60)}分・${meters(r.distance)}` }),
+    h('span', { className: unknown || deep >= 1 ? 'warn' : '', textContent: text }),
+  ];
+}
+
+const noAvoidText = (f) =>
+  f.unknown ? '浸水想定を確認できない区間があるため、ルートを比較できません。'
+  : f.wet < 1 ? '最短ルートに浸水想定の着色はありません。'
+  : '浸水想定の区間を今より減らせる道は見つかりませんでした。';
 
 async function search(p) {
   const id = ++job;
@@ -99,41 +147,47 @@ async function search(p) {
     return;
   }
 
-  let list = await Promise.all(
-    candidates.map(async (s) => {
-      try {
-        const route = hasRouting ? await getRoute(p, s) : null;
-        return { ...s, route, flood: route && (await floodedLength(route.coords, (q) => depthAt(k, q))) };
-      } catch (e) {
-        console.error(e);
-        return { ...s, route: null, failed: true };
-      }
-    })
-  );
+  const depthFn = (q) => depthAt(k, q);
+  const busy = h('p', { className: 'sub', textContent: '浸水を避ける道を調べています…' });
+  out.replaceChildren(...head, busy);
+  let list = await findRoutes(p, candidates, k, depthFn);
   if (id !== job) return;
-  // 全候補の経路が取れたときだけ徒歩距離で並べ替える（直線距離と混ぜない）
-  if (list.every((s) => s.route)) list.sort((a, b) => a.route.distance - b.route.distance);
+  // 全候補の経路が取れたときだけ並べ替える（直線距離と混ぜない）
+  if (list.every((s) => s.burden != null)) list.sort((a, b) => a.burden - b.burden);
 
   const ul = h('ul', { className: 'places' });
-  const select = (s, btn) => {
-    ul.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-    map.setRoute(s.route ? s.route.coords : [[p.lon, p.lat], [s.lon, s.lat]], { straight: !s.route });
+  const select = (s, li) => {
+    ul.querySelectorAll('li.place').forEach((x) => {
+      x.querySelector('button').setAttribute('aria-pressed', String(x === li));
+      x.querySelector('.routes')?.remove();
+    });
+    if (!s.shortest) return map.setRoute({ coords: [[p.lon, p.lat], [s.lon, s.lat]] }, { straight: true });
+    if (!s.avoid) {
+      map.setRoute(s.shortest);
+      if (s.compared) li.append(h('p', { className: 'routes sub', textContent: noAvoidText(s.shortest.flood) }));
+      return;
+    }
+    const box = h('div', { className: 'routes', role: 'group', ariaLabel: 'ルートの選択' });
+    const options = [[s.avoid.flood.wet < 1 ? '浸水を避ける' : '浸水区間を減らす', s.avoid, s.shortest], ['最短', s.shortest, s.avoid]].map(([label, r, other]) => {
+      const b = h('button', { type: 'button' }, h('strong', { textContent: label }), ...routeText(r));
+      b.onclick = () => show(b, r, other, true);
+      return [b, r, other];
+    });
+    const show = (b, r, other, keepView) => {
+      options.forEach(([x]) => x.setAttribute('aria-pressed', String(x === b)));
+      map.setRoute(r, { other, keepView });
+    };
+    box.append(...options.map(([b]) => b));
+    li.append(box);
+    show(...options[0], false);
   };
   for (const s of list) {
-    const dist = s.route
-      ? `徒歩 ${Math.ceil(s.route.duration / 60)}分・${meters(s.route.distance)}`
-      : `直線 ${meters(s.direct)}${s.failed ? '（経路を取得できませんでした）' : ''}`;
-    const btn = h('button', { type: 'button' }, h('strong', { textContent: s.name }), h('span', { textContent: dist }));
-    if (s.flood) {
-      const { wet, deep, unknown } = s.flood;
-      const text = unknown ? '経路の浸水想定は確認できません'
-        : deep ? `経路のうち${meters(deep)}が深さ0.5m以上の想定`
-        : wet ? `経路のうち${meters(wet)}が深さ0.5m未満の想定`
-        : '経路に浸水想定の着色なし';
-      btn.append(h('span', { className: unknown || deep ? 'warn' : '', textContent: text }));
-    }
-    btn.onclick = () => select(s, btn);
-    ul.append(h('li', {}, btn));
+    const r = s.avoid ?? s.shortest;
+    const btn = h('button', { type: 'button' }, h('strong', { textContent: s.name }),
+      ...(r ? routeText(r) : [h('span', { textContent: `直線 ${meters(s.direct)}（経路を取得できませんでした）` })]));
+    const li = h('li', { className: 'place' }, btn);
+    btn.onclick = () => select(s, li);
+    ul.append(li);
   }
   out.replaceChildren(
     ...head,
@@ -143,7 +197,7 @@ async function search(p) {
       ? h('p', { className: 'sub', textContent: `より近くても候補から外した避難所：${skipped.map((s) => `${s.name}（${s.depth ? s.depth.label : '浸水深不明'}）`).join('、')}` })
       : ''
   );
-  select(list[0], ul.querySelector('button'));
+  select(list[0], ul.querySelector('li'));
 }
 
 document.querySelectorAll('input[name=kind]').forEach((r) =>

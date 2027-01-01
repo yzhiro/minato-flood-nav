@@ -11,5 +11,6 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
+if not exist public\data\roads.json call npm run roads
 call npm run dev
 pause

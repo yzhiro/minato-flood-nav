@@ -45,3 +45,8 @@ details .sub { margin: 8px 0 4px; }
   #map { grid-column: 1; grid-row: 1; height: 48vh; }
   aside { grid-row: 2; height: 52vh; border-right: 0; border-top: 1px solid var(--line); }
 }
+.lines i { width: 22px; height: 5px; border-radius: 0; }
+.dry { background: var(--blue); } .flooded { background: #e36209; } .other { background: #5d6b75; }
+.routes { margin: 6px 0 12px 14px; }
+div.routes { display: grid; gap: 6px; }
+.places + .sub { margin-top: 10px; }

@@ -28,6 +28,7 @@ export async function createMap(el, { onPick, onError }) {
   scene.fog.enabled = true;
   viewer.cesiumWidget.screenSpaceEventHandler.removeInputAction(Cesium.ScreenSpaceEventType.LEFT_DOUBLE_CLICK);
 
+  viewer.creditDisplay.addStaticCredit(new Cesium.Credit('<a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors</a>', true));
   const rect = Cesium.Rectangle.fromDegrees(MINATO.west, MINATO.south, MINATO.east, MINATO.north);
   const baseMap = viewer.imageryLayers.addImageryProvider(
     new Cesium.UrlTemplateImageryProvider({
@@ -83,7 +84,7 @@ export async function createMap(el, { onPick, onError }) {
 
   // 建物：LOD1だけを読み込む
   let tileset = null;
-  let routeLine = null;
+  let routeLines = [];
   // 経路を表示している間は、建物を透かして道が見えるようにする
   const setAlpha = (a) => {
     if (tileset) tileset.style = new Cesium.Cesium3DTileStyle({ color: `color("#ffffff", ${a})` });
@@ -105,7 +106,7 @@ export async function createMap(el, { onPick, onError }) {
         const up = (h) => Cesium.Cartesian3.fromDegrees(139.745, 35.65, h);
         t.modelMatrix = Cesium.Matrix4.fromTranslation(Cesium.Cartesian3.subtract(up(-GEOID), up(0), new Cesium.Cartesian3()));
       }
-      setAlpha(routeLine ? 0.45 : 1);
+      setAlpha(routeLines.length ? 0.45 : 1);
       redraw();
     })
     .catch((e) => {
@@ -187,26 +188,35 @@ export async function createMap(el, { onPick, onError }) {
       }
       redraw();
     },
-    setRoute(coords, { straight = false } = {}) {
-      if (routeLine) viewer.entities.remove(routeLine);
-      routeLine = null;
-      setAlpha(coords ? 0.45 : 1);
-      if (coords) {
-        const color = css('#0b4f8a');
-        routeLine = viewer.entities.add({
-          polyline: {
-            positions: Cesium.Cartesian3.fromDegreesArray(coords.flat()),
-            width: straight ? 4 : 7,
-            clampToGround: true,
-            classificationType: Cesium.ClassificationType.TERRAIN, // 屋根に乗せない
-            material: straight ? new Cesium.PolylineDashMaterialProperty({ color }) : color,
-          },
-        });
-        const lons = coords.map((c) => c[0]);
-        const lats = coords.map((c) => c[1]);
-        const mid = [(Math.min(...lons) + Math.max(...lons)) / 2, (Math.min(...lats) + Math.max(...lats)) / 2];
-        const span = Math.max(Math.max(...lons) - Math.min(...lons), Math.max(...lats) - Math.min(...lats)) * 111320;
-        look(mid[0], mid[1], Math.max(700, span * 2.2));
+    /** main: 太線（浸水区間はオレンジ）、other: 比較用の灰色の線 */
+    setRoute(main, { other = null, straight = false, keepView = false } = {}) {
+      clear(routeLines);
+      routeLines = [];
+      setAlpha(main ? 0.45 : 1);
+      const line = (coords, width, material, zIndex) =>
+        routeLines.push(
+          viewer.entities.add({
+            polyline: {
+              positions: Cesium.Cartesian3.fromDegreesArray(coords.flat()),
+              width, material, zIndex,
+              clampToGround: true,
+              classificationType: Cesium.ClassificationType.TERRAIN, // 屋根に乗せない
+            },
+          })
+        );
+      if (main) {
+        const blue = css('#0b4f8a');
+        if (other) line(other.coords, 4, css('#5d6b75'), 1);
+        if (straight) line(main.coords, 4, new Cesium.PolylineDashMaterialProperty({ color: blue }), 2);
+        else if (main.flood?.parts) for (const p of main.flood.parts) line(p.coords, 7, p.wet ? css('#e36209') : blue, 2);
+        else line(main.coords, 7, blue, 2);
+        if (!keepView) {
+          const all = [...main.coords, ...(other?.coords ?? [])];
+          const lons = all.map((c) => c[0]);
+          const lats = all.map((c) => c[1]);
+          const [w, e, so, n] = [Math.min(...lons), Math.max(...lons), Math.min(...lats), Math.max(...lats)];
+          look((w + e) / 2, (so + n) / 2, Math.max(700, Math.max(e - w, n - so) * 111320 * 2.2));
+        }
       }
       redraw();
     },

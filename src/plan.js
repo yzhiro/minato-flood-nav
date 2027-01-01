@@ -21,12 +21,17 @@ export async function floodedLength(coords, depthFn) {
   let wet = 0;
   let deep = 0;
   let unknown = false;
+  const parts = []; // 地図の色分け用。浸水区間と、それ以外に分けた線
   depths.forEach((d, i) => {
+    const wetPart = !d || d.rank >= 1;
+    const last = parts.at(-1);
+    if (last?.wet === wetPart) last.coords.push(segs[i].to);
+    else parts.push({ wet: wetPart, coords: [segs[i].from, segs[i].to] });
     if (!d) unknown = true;
     else {
       if (d.rank >= 1) wet += segs[i].length;
       if (d.rank >= 2) deep += segs[i].length;
     }
   });
-  return { wet, deep, unknown };
+  return { wet, deep, unknown, parts };
 }
