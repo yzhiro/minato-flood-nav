@@ -63,3 +63,22 @@ test('ダイクストラ法が総当たりと一致する', () => {
   const { dist } = dijkstra(G, 0, (e) => c[e]);
   bf.forEach((d, i) => assert.ok(d === Infinity ? !dist.has(i) : Math.abs(d - dist.get(i)) < 1e-9));
 });
+
+import { splitRoads, mergeCells, cellsInBox } from '../src/tiles.js';
+test('道路を区画に分けて戻しても、経路が変わらない', async () => {
+  const roads = compactRoads(json);
+  // 区画の境目をまたぐようにずらす
+  const moved = { ...roads, nodes: roads.nodes.map(([x, y]) => [x + 0.0079, y + 0.0085]) };
+  const cells = splitRoads(moved);
+  assert.ok(Object.keys(cells).length >= 4);
+  const back = buildGraph(mergeCells(Object.values(cells)));
+  const orig = buildGraph(moved);
+  assert.equal(back.nodes.length, orig.nodes.length);
+  assert.equal(back.edges.length, orig.edges.length);
+  const sh = (p) => ({ lon: p.lon + 0.0079, lat: p.lat + 0.0085 });
+  const a = await planRoutes(orig, sh(origin), [sh(g(4, 3))], 'flood', async () => NONE);
+  const b = await planRoutes(back, sh(origin), [sh(g(4, 3))], 'flood', async () => NONE);
+  assert.ok(Math.abs(a[0].shortest.distance - b[0].shortest.distance) < 1);
+  const all = cellsInBox([139.747, 35.648, 139.753, 35.653]);
+  assert.ok(Object.keys(cells).every((k) => all.includes(k)));
+});

@@ -3,3 +3,5 @@ dist
 .env
 *.local
 public/data
+dist-mobile
+mobile/public/data

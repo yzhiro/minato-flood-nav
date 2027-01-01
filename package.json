@@ -1,13 +1,16 @@
 {
   "name": "minato-flood-nav",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
     "roads": "node scripts/fetch-roads.mjs",
+    "mobile:data": "node scripts/build-mobile-data.mjs",
+    "mobile": "npm run mobile:data && vite --config vite.mobile.config.js --host",
+    "mobile:build": "npm run mobile:data && vite build --config vite.mobile.config.js",
     "test": "node --test"
   },
   "devDependencies": {
@@ -15,6 +18,7 @@
     "vite-plugin-cesium": "^1.2.23"
   },
   "dependencies": {
-    "cesium": "^1.130.0"
+    "cesium": "^1.130.0",
+    "leaflet": "^1.9.4"
   }
 }

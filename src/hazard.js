@@ -6,7 +6,25 @@ export const HAZARDS = {
   hightide: { label: '高潮', layer: '03_hightide_l2_shinsuishin_data' },
 };
 export const MAX_ZOOM = 17;
-export const tileUrl = (kind) => `/api/hazard/${HAZARDS[kind].layer}/{z}/{x}/{y}.png`;
+export const DIRECT = 'https://disaportaldata.gsi.go.jp/raster';
+// 読み取りに使う配信元（先頭から試す）と細かさ。スマホ版は読み込む枚数を減らすため16にする
+export const source = { bases: ['/api/hazard'], zoom: MAX_ZOOM };
+export const tileUrl = (kind, base = source.bases[0]) => `${base}/${HAZARDS[kind].layer}/{z}/{x}/{y}.png`;
+
+async function fetchTile(kind, x, y) {
+  let error;
+  for (const base of [...source.bases]) {
+    try {
+      const res = await fetch(tileUrl(kind, base).replace('{z}', source.zoom).replace('{x}', x).replace('{y}', y));
+      // つながった配信元を次回から先に使う
+      if (source.bases[0] !== base) source.bases = [base, ...source.bases.filter((b) => b !== base)];
+      return res;
+    } catch (e) {
+      error = e;
+    }
+  }
+  throw error;
+}
 
 // 公式凡例の色。maxは3D表示と警告に使う上限の深さ（m）
 export const DEPTHS = [
@@ -36,8 +54,7 @@ export function classify(r, g, b, a) {
 const cache = new Map();
 
 async function loadTile(kind, x, y) {
-  const url = tileUrl(kind).replace('{z}', MAX_ZOOM).replace('{x}', x).replace('{y}', y);
-  const res = await fetch(url);
+  const res = await fetchTile(kind, x, y);
   if (res.status === 404) return 'empty'; // 想定区域が1つもないタイルは配信されない
   if (!res.ok) throw new Error(`浸水想定データ: ${res.status}`);
   const bmp = await createImageBitmap(await res.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
@@ -50,7 +67,7 @@ async function loadTile(kind, x, y) {
 
 /** その地点の区分。取得失敗や凡例外の色はnull（不明） */
 export async function depthAt(kind, { lon, lat }) {
-  const { x, y, px, py } = toTilePixel(lon, lat, MAX_ZOOM);
+  const { x, y, px, py } = toTilePixel(lon, lat, source.zoom);
   const key = `${kind}/${x}/${y}`;
   if (!cache.has(key)) {
     const p = loadTile(kind, x, y);

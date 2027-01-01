@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b4f8a" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>港区 浸水・避難ルート確認（試作）</title>
+  </head>
+  <body>
+    <div id="map" aria-label="地図"></div>
+    <header>
+      <form id="form" role="search">
+        <input id="address" type="search" enterkeyhint="search" autocomplete="off" aria-label="住所" placeholder="住所（例：芝浦3丁目）" />
+        <button>調べる</button>
+      </form>
+      <fieldset>
+        <legend>災害の種類</legend>
+        <label><input type="radio" name="kind" value="flood" checked /><span>洪水</span></label>
+        <label><input type="radio" name="kind" value="hightide" /><span>高潮</span></label>
+      </fieldset>
+    </header>
+    <button id="locate" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" /><path d="M12 1v5M12 18v5M1 12h5M18 12h5" /></svg>現在地</button>
+    <section id="sheet" aria-label="調べた結果">
+      <button id="grip" type="button" aria-expanded="false" aria-controls="body"><i></i><span>結果を広げる</span></button>
+      <div id="body">
+        <div id="result" aria-live="polite"></div>
+        <footer>
+          <h2>地図の見方</h2>
+          <ul id="legend"></ul>
+          <ul class="dots"><li><i class="ok"></i>浸水想定の外の避難所</li><li><i class="wet"></i>浸水想定の中</li><li><i class="na"></i>使用不可・不明</li><li><i class="yet"></i>未確認</li></ul>
+          <ul class="dots lines"><li><i class="dry"></i>選択中のルート</li><li><i class="flooded"></i>浸水想定の区間</li><li><i class="other"></i>比較用</li></ul>
+          <h2>使う前に</h2>
+          <p>平時に避難経路を考えるための試作です。災害時は、<a href="https://www.city.minato.tokyo.jp/" target="_blank" rel="noopener">港区</a>の避難情報に従ってください。</p>
+          <p>ルートの計算に使う浸水の重みは仮の値です。通行止め、混雑、流れの速さ、橋の状態は考慮していません。</p>
+          <h2>位置情報の扱い</h2>
+          <p>現在地と調べた地点は、このアプリでは保存しません。ただし、入力した住所は検索のため国土地理院に送られます。また、地図や浸水データの取得により、見ている範囲が配信元に伝わります。</p>
+          <h2>データ</h2>
+          <p id="dates"></p>
+          <p>出典：ハザードマップポータルサイト／国土地理院／港区オープンデータ（CC BY）／© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>（ODbL）を加工して作成</p>
+        </footer>
+      </div>
+    </section>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

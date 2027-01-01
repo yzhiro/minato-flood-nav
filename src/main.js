@@ -6,6 +6,7 @@ import { hasRouting, getRoute } from './routing.js';
 import { chooseShelters, floodedLength } from './plan.js';
 import { loadGraph, planRoutes } from './roads.js';
 import { inMinatoArea } from './geo.js';
+import { meters, walkText, floodText, avoidLabel, noAvoidText } from './text.js';
 
 const $ = (id) => document.getElementById(id);
 const h = (tag, props = {}, ...kids) => {
@@ -13,7 +14,6 @@ const h = (tag, props = {}, ...kids) => {
   e.append(...kids.filter((k) => k != null));
   return e;
 };
-const meters = (m) => (m >= 1000 ? `${(m / 1000).toFixed(1)}km` : `約${Math.max(10, Math.round(m / 10) * 10)}m`);
 const notice = (msg) => $('notices').append(h('p', { textContent: msg }));
 
 let kind = 'flood';
@@ -87,21 +87,9 @@ async function findRoutes(p, targets, k, depthFn) {
 }
 
 function routeText(r) {
-  const { wet, deep, unknown } = r.flood;
-  const shallow = wet - deep;
-  const text = unknown ? '浸水想定を確認できない区間があります'
-    : wet < 1 ? '浸水想定の着色なし'
-    : `浸水想定の区間：${[deep >= 1 && `0.5m以上が${meters(deep)}`, shallow >= 1 && `0.5m未満が${meters(shallow)}`].filter(Boolean).join('、')}`;
-  return [
-    h('span', { textContent: `徒歩 ${Math.ceil(r.duration / 60)}分・${meters(r.distance)}` }),
-    h('span', { className: unknown || deep >= 1 ? 'warn' : '', textContent: text }),
-  ];
+  const { text, warn } = floodText(r.flood);
+  return [h('span', { textContent: walkText(r) }), h('span', { className: warn ? 'warn' : '', textContent: text })];
 }
-
-const noAvoidText = (f) =>
-  f.unknown ? '浸水想定を確認できない区間があるため、ルートを比較できません。'
-  : f.wet < 1 ? '最短ルートに浸水想定の着色はありません。'
-  : '浸水想定の区間を今より減らせる道は見つかりませんでした。';
 
 async function search(p) {
   const id = ++job;
@@ -168,7 +156,7 @@ async function search(p) {
       return;
     }
     const box = h('div', { className: 'routes', role: 'group', ariaLabel: 'ルートの選択' });
-    const options = [[s.avoid.flood.wet < 1 ? '浸水を避ける' : '浸水区間を減らす', s.avoid, s.shortest], ['最短', s.shortest, s.avoid]].map(([label, r, other]) => {
+    const options = [[avoidLabel(s.avoid), s.avoid, s.shortest], ['最短', s.shortest, s.avoid]].map(([label, r, other]) => {
       const b = h('button', { type: 'button' }, h('strong', { textContent: label }), ...routeText(r));
       b.onclick = () => show(b, r, other, true);
       return [b, r, other];

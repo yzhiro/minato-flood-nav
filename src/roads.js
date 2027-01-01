@@ -137,19 +137,23 @@ export function dijkstra(g, start, cost) {
   return { dist, prev };
 }
 
+/** 経路を探す範囲 [西, 南, 東, 北]。全地点を囲み、回り道のぶん広げる */
+export function routeBox(pts, margin = 400) {
+  const mLat = margin / 111195;
+  const mLon = mLat / Math.cos((pts[0].lat * Math.PI) / 180);
+  return [
+    Math.min(...pts.map((p) => p.lon)) - mLon, Math.min(...pts.map((p) => p.lat)) - mLat,
+    Math.max(...pts.map((p) => p.lon)) + mLon, Math.max(...pts.map((p) => p.lat)) + mLat,
+  ];
+}
+
 /** 出発地から複数の避難所へ、最短と浸水回避の2通りを求める */
 export async function planRoutes(g, origin, targets, kind, depthFn, margin = 400) {
   const start = nearestNode(g, origin);
   const ends = targets.map((t) => nearestNode(g, t));
   if (start < 0) return targets.map(() => null);
 
-  const pts = [origin, ...targets];
-  const mLat = margin / 111195;
-  const mLon = mLat / Math.cos((origin.lat * Math.PI) / 180);
-  const box = [
-    Math.min(...pts.map((p) => p.lon)) - mLon, Math.min(...pts.map((p) => p.lat)) - mLat,
-    Math.max(...pts.map((p) => p.lon)) + mLon, Math.max(...pts.map((p) => p.lat)) + mLat,
-  ];
+  const box = routeBox([origin, ...targets], margin);
   const inside = ([lon, lat]) => lon >= box[0] && lat >= box[1] && lon <= box[2] && lat <= box[3];
 
   // 範囲内の道だけ浸水深を調べる。取得に失敗した（不明の）道は次回調べ直す
