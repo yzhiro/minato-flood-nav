@@ -72,7 +72,7 @@ L.control.attribution({ position: 'bottomleft', prefix: false }).addTo(map);
 if (matchMedia('(pointer: fine)').matches) L.control.zoom({ position: 'topright' }).addTo(map);
 map.fitBounds([[35.632, 139.728], [35.668, 139.762]]);
 L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', {
-  maxZoom: 18, attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル</a>',
+  maxZoom: 18, opacity: 0.7, attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル</a>',
 }).addTo(map);
 const hazardLayer = L.tileLayer(tileUrl('flood', DIRECT), {
   opacity: 0.65, maxZoom: 18, maxNativeZoom: MAX_ZOOM, bounds,
@@ -195,17 +195,25 @@ async function search(o, { zoom = true } = {}) {
   const [depth, around] = await Promise.all([depthAt(k, o), depthAround(k, o, 30)]);
   if (id !== job) return;
   const head = [p(`${o.label}・${HAZARDS[k].label}`, 'sub')];
+  const pick = p('', 'pick'); // 広げなくても、選んだ避難所と徒歩時間が見えるようにする
+  const caution = [];
   const notes = [];
   if (!depth) {
     head.push(h('h1', { textContent: '浸水深を確認できません', className: 'warn' }));
     notes.push(p('データを取得できませんでした。通信状態を確かめるか、公式のハザードマップをご覧ください。'));
   } else if (!depth.rank) {
-    head.push(h('h1', { textContent: '浸水想定の着色なし' }), p('浸水しないという意味ではありません。', 'sub'));
+    {
+    head.push(h('h1', { textContent: '浸水想定の着色なし' }));
+    caution.push(p('浸水しないという意味ではありません。', 'sub'));
+  }
   } else head.push(h('h1', { textContent: `想定浸水深 ${depth.label}`, className: depth.rank >= 2 ? 'warn' : '' }));
+  head.push(pick);
   if (depth && around?.max > depth.max) head.push(p(`周囲約30mに${around.label}の想定があります。`, 'warn'));
   else if (depth && !around) head.push(p('周囲の浸水想定は確認できません。', 'warn'));
   if (o.address) notes.push(p('住所の代表地点1か所の結果です。地図で目的の建物をタップして確かめてください。', 'sub'));
   if (o.accuracy > 30) notes.push(p(`現在地には約${Math.round(o.accuracy)}mの誤差があります。ずれているときは地図をタップしてください。`, 'sub'));
+
+  head.push(...caution);
 
   const busy = p('避難所までの道を調べています…', 'sub');
   out.replaceChildren(...head, busy, ...notes);
@@ -235,18 +243,21 @@ async function search(o, { zoom = true } = {}) {
       x.firstChild.setAttribute('aria-pressed', String(x === li));
       x.querySelector('.routes')?.remove();
     });
+    const label = (r) => { pick.textContent = `${r ? walkText(r) : `直線で${meters(s.direct)}`} → ${s.name}`; };
+    label(s.avoid ?? s.shortest);
     if (!s.shortest) return drawRoute({ coords: [[o.lon, o.lat], [s.lon, s.lat]] }, null, { straight: true, fit });
     if (!s.avoid) {
       li.append(p(noAvoidText(s.shortest.flood), 'routes'));
       return drawRoute(s.shortest, null, { fit });
     }
-    const opts = [[avoidLabel(s.avoid), s.avoid, s.shortest], ['最短', s.shortest, s.avoid]].map(([label, r, other]) => {
-      const b = h('button', { type: 'button' }, h('strong', { textContent: label }), ...spans(r));
+    const opts = [[avoidLabel(s.avoid), s.avoid, s.shortest], ['最短', s.shortest, s.avoid]].map(([title, r, other]) => {
+      const b = h('button', { type: 'button' }, h('strong', { textContent: title }), ...spans(r));
       b.onclick = () => { show(b, r, other, false); if (!wide.matches) openSheet(false); };
       return [b, r, other];
     });
     const show = (b, r, other, f) => {
       opts.forEach(([x]) => x.setAttribute('aria-pressed', String(x === b)));
+      label(r);
       drawRoute(r, other, { fit: f });
     };
     li.append(h('div', { className: 'routes', role: 'group', ariaLabel: 'ルートの選択' }, ...opts.map(([b]) => b)));
