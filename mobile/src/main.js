@@ -276,10 +276,14 @@ async function search(o, { zoom = true } = {}) {
   await ready;
   if (!shelters.length) return id === job && fill(...head, p('避難先データを読み込めませんでした。通信状態を確かめて、開き直してください。', 'warn'), ...notes);
 
-  // 出発地の区のデータがないときは、隣の区の避難先だけで安心させない
+  // 出発地の区のデータがないときは、遠い他区の避難先を勧めず、区の案内だけを示す
   if (!shelters.some((s) => s.ward === ward.name && fits(s, k))) {
-    // 畳んだ画面でも見えるように、避難先の名前より先に置く
-    head.splice(head.indexOf(pick), 0, h('p', { className: 'warn' }, `${ward.name}の${HAZARDS[k].label}用の避難先は未収録です。`, link(ward, '区の案内'), 'を確かめてください。'));
+    pick.textContent = `${ward.name}の案内を確かめてください`;
+    return fill(...head,
+      h('h2', { textContent: `${ward.name}の${HAZARDS[k].label}用の避難先は未収録です` }),
+      p('ほかの区の避難先は遠いことがあるため、表示していません。'),
+      h('p', {}, h('a', { href: ward.url, target: '_blank', rel: 'noopener', textContent: `${ward.name}の案内を見る` })),
+      ...notes);
   }
 
   const { candidates, skipped, near, unregistered } = await findShelters(o, k);
