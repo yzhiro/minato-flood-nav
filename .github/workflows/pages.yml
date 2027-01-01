@@ -1,9 +1,9 @@
-# スマホ版をGitHub Pagesに公開し、週1回データを作り直す
+# スマホ版をGitHub Pagesに公開し、週1回、道路データを取り直す
 name: スマホ版を公開
 on:
   push:
     branches: [main]
-    paths: ['mobile/**', 'src/**', 'scripts/**', 'package*.json', 'vite.mobile.config.js', '.github/workflows/pages.yml']
+    paths: ['mobile/**', 'src/**', 'data/**', 'scripts/**', 'package*.json', 'vite.mobile.config.js', '.github/workflows/pages.yml']
   schedule:
     - cron: '17 19 * * 0' # 毎週月曜 4:17（日本時間）
   workflow_dispatch:
